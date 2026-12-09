@@ -1,0 +1,2 @@
+{"id": "q01", "doc": "paper1.pdf", "scope": "doc", "type": "figure", "question": "What does Figure 3 show?", "expected_pages": [5], "reference_answer": "Short answer in your own words."}
+{"id": "q02", "doc": null, "scope": "all", "type": "text", "question": "Which paper defines X?", "expected_pages": [2], "reference_answer": "..."}
