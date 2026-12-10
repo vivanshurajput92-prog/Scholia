@@ -19,7 +19,7 @@ def get_converter() -> DocumentConverter:
     global _converter
     if _converter is None:
         opts = PdfPipelineOptions()
-        opts.do_ocr = False                  # digital PDFs have a text layer
+        opts.do_ocr = True                 
         opts.do_formula_enrichment = False   # very slow on CPU
         opts.generate_picture_images = True  # needed for figure crops
         opts.images_scale = 2.0
