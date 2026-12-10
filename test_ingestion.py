@@ -1,4 +1,3 @@
-# test_ingestion.py
 import sys
 from collections import Counter
 
