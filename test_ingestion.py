@@ -1,23 +1,35 @@
+# test_ingestion.py
+import sys
 from collections import Counter
-from ingest.parse import extract_elements, parse_to_docling
-from ingest.cache import doc_id_for, make_doc_dirs, resolve
-from ingest.render import render_pages
 
-pdf = "data/pdfs/research01.pdf"
-doc_id = doc_id_for(pdf)
-make_doc_dirs(doc_id)
+from ingest.cache import doc_dir, resolve
+from ingest.parse import ingest_pdf
 
-pages = render_pages(pdf, doc_id)
-print(len(pages), pages[0])
-print(resolve(pages[0]["image_path"]).exists())   # expect True
+args = [a for a in sys.argv[1:] if a != "--force"]
+force = "--force" in sys.argv[1:]
+pdf = args[0] if args else "data/pdfs/research01.pdf"
 
+doc_data, from_cache = ingest_pdf(pdf, force=force)
+doc_json_path = doc_dir(doc_data["doc_id"]) / "doc.json"
 
-doc = parse_to_docling(pdf, doc_id)
-elements = extract_elements(doc, doc_id)
+print(f"file:   {doc_data['filename']} (doc_id={doc_data['doc_id']})")
+print(
+    f"cached: {from_cache} | doc.json={doc_json_path.exists()} | "
+    f"page1={resolve(doc_data['pages'][0]['image_path']).exists()}"
+)
+print(f"pages:  {doc_data['num_pages']} | elements: {len(doc_data['elements'])}")
+print("counts:", dict(Counter(e["type"] for e in doc_data["elements"])))
 
-print("pages:", len(doc.pages), "| elements:", len(elements))
-print(Counter(e["type"] for e in elements))
+# Confirm immediate cache hit on reload
+_, cached_again = ingest_pdf(pdf, force=False)
+print(f"reload: cached={cached_again} (expect True)\n")
 
-for e in elements:
-    preview = (e.get("text") or e.get("caption") or e.get("markdown") or "")[:70].replace("\n", " ")
+for e in doc_data["elements"]:
+    preview = (
+        e.get("text")
+        or e.get("caption")
+        or e.get("ocr_text")
+        or e.get("markdown")
+        or ""
+    )[:70].replace("\n", " ")
     print(f'p{e["page_no"]:>2} | {e["type"]:<14} | {preview}')
