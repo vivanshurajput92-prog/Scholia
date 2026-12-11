@@ -17,7 +17,10 @@ _sparse_model: SparseTextEmbedding | None = None
 def get_dense_model() -> SentenceTransformer:
     global _dense_model
     if _dense_model is None:
-        _dense_model = SentenceTransformer(DENSE_MODEL_NAME)
+        try:
+            _dense_model = SentenceTransformer(DENSE_MODEL_NAME, local_files_only=True)
+        except OSError:
+            _dense_model = SentenceTransformer(DENSE_MODEL_NAME)
     return _dense_model
 
 
