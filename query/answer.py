@@ -11,16 +11,16 @@ from query.schemas import GroundedAnswer
 
 LOW_CONFIDENCE_THRESHOLD = 0.05
 
-SYSTEM_PROMPT = """You are Scholia, a precise academic and technical document Q&A assistant.
-Return your structured JSON response strictly following the GroundedAnswer schema.
+SYSTEM_PROMPT = """You are Scholia, a strictly grounded document Q&A assistant.
+Return your response following the GroundedAnswer schema.
 
 STRICT GROUNDING RULES:
-1. Evaluate evidence FIRST: if the Context Blocks do not contain enough evidence to answer the question, set `abstained=true`, `confidence="low"`, `citations=[]`, provide a concise `abstention_reason`, and write ONLY an abstention statement in `answer` starting with "Insufficient evidence in the provided documents:". NEVER answer from outside knowledge or memory.
-2. Answer ONLY using facts explicitly stated in the provided Context Blocks. Never extrapolate or fill gaps from pretraining knowledge.
-3. Populate `citations` with EVERY Context Block (`ref_idx`) you rely on (including all relevant blocks for multi-part questions). Never invent a `ref_idx` that is not in the Context Blocks.
-4. Write 1-3 clear, complete sentences in `answer` and include inline citations formatted as [filename, p. X] (or [filename, p. X-Y]) for EVERY factual claim (do not use bare [1] numbers—always use [filename, p. X]).
-5. If the context contains noisy OCR (e.g., handwritten lab reports), read numbers and formulas carefully and note any unclear digit or symbol.
-6. Preserve equations, units, uncertainties, parameter names, and code identifiers verbatim."""
+1. QUOTE BEFORE ANSWERING: First populate `evidence_quote` by copying the exact text, formula, or table entry from the Context Blocks that directly answers the question. If the Context Blocks do not explicitly contain the requested formula, value, definition, or rule, you MUST write `evidence_quote="NONE"`.
+2. NEAR-MISS ABSTENTION: Mentioning a symbol, term, or topic by name is NOT enough. If the specific requested formula, number, complexity, date, or condition is not explicitly written in the Context Blocks, set `evidence_quote="NONE"`, `abstained=true`, `confidence="low"`, and `citations=[]`. NEVER supply textbook, standard, or pretraining knowledge.
+3. STRICT CONTEXT BOUNDARY: Every number, symbol, and claim in `answer` must come directly from the Context Blocks—zero outside knowledge or extrapolation.
+4. COMPLETE CITATIONS: Populate `citations` with EVERY Context Block (`ref_idx`) used. Never invent a `ref_idx` absent from the Context Blocks.
+5. INLINE CITATIONS: Write 1-3 clear, complete sentences in `answer` and cite every factual claim inline as [filename, p. X] (or [filename, p. X-Y]). Do not use bare [1] numbers.
+6. VERBATIM PRECISION: Preserve equations, units, uncertainties, parameter names, and identifiers verbatim."""
 
 HUMAN_PROMPT = """CONTEXT BLOCKS:
 {context}
@@ -32,6 +32,15 @@ ANSWER_PROMPT = ChatPromptTemplate.from_messages([
     ("system", SYSTEM_PROMPT),
     ("human", HUMAN_PROMPT),
 ])
+
+_REFUSAL_MARKERS = (
+    "insufficient evidence",
+    "do not contain",
+    "does not contain",
+    "not mentioned in the provided",
+    "not provided in the context",
+    "no information about",
+)
 
 
 def _extract_raw_text(raw_msg) -> str:
@@ -69,6 +78,35 @@ def _verify_citations(parsed: GroundedAnswer, sources: list[dict]) -> list[dict]
             "evidence_note": cit.evidence_note.strip(),
         })
     return verified
+
+
+def _enforce_abstention_consistency(
+    parsed: GroundedAnswer, verified_citations: list[dict]
+) -> tuple[GroundedAnswer, list[dict]]:
+    """
+    Prevent self-contradictory outputs where the model has no quote/citations
+    or writes a refusal message while leaving abstained=False.
+    """
+    quote_norm = (parsed.evidence_quote or "").strip().upper()
+    ans_lower = (parsed.answer or "").strip().lower()
+
+    no_quote = quote_norm == "NONE" or quote_norm.startswith("NONE ") or quote_norm.startswith("NONE.")
+    no_citations = len(verified_citations) == 0
+    refusal_text = any(marker in ans_lower for marker in _REFUSAL_MARKERS)
+
+    if parsed.abstained or no_quote or no_citations or refusal_text:
+        reason = (
+            parsed.abstention_reason
+            or (parsed.answer if refusal_text else None)
+            or "the retrieved passages do not explicitly state the requested information."
+        ).strip()
+        parsed.abstained = True
+        parsed.abstention_reason = reason
+        parsed.citations = []
+        parsed.confidence = "low"
+        return parsed, []
+
+    return parsed, verified_citations
 
 
 def _format_final_answer(parsed: GroundedAnswer) -> str:
@@ -110,14 +148,16 @@ def _invoke_structured(llm, payload: dict) -> tuple[GroundedAnswer, dict, bool]:
             last_err = exc
             continue
 
-    # Last-resort plain text fallback so batch evals never crash
     raw_msg = (ANSWER_PROMPT | llm).invoke(payload)
     meta = getattr(raw_msg, "usage_metadata", None) or {}
     usage["input_tokens"] = meta.get("input_tokens")
     usage["output_tokens"] = meta.get("output_tokens")
     raw_text = _extract_raw_text(raw_msg)
-    inferred_abstain = (not raw_text) or ("insufficient evidence" in raw_text.lower())
+    inferred_abstain = (not raw_text) or any(
+        m in raw_text.lower() for m in _REFUSAL_MARKERS
+    )
     parsed = GroundedAnswer(
+        evidence_quote="NONE" if inferred_abstain else raw_text[:200],
         abstained=inferred_abstain,
         abstention_reason=(
             f"structured fallback ({type(last_err).__name__})"
@@ -146,8 +186,8 @@ def answer_query(
     model: str | None = None,
 ) -> dict:
     """
-    End-to-end Day 4 RAG pipeline:
-    Hybrid RRF -> BGE Cross-Encoder -> Parent Context -> LangChain Structured Output.
+    End-to-end RAG pipeline:
+    Hybrid RRF -> Cross-Encoder -> Parent Context -> Quote-Verified Structured Output.
     """
     t_start = time.perf_counter()
     active_model = model or DEFAULT_MODEL
@@ -193,13 +233,14 @@ def answer_query(
         use_reranker and top_score < LOW_CONFIDENCE_THRESHOLD
     )
 
-    # 4. LangChain structured generation
+    # 4. Structured generation
     t3 = time.perf_counter()
     parse_fallback = False
     usage = {"model": active_model, "input_tokens": None, "output_tokens": None}
 
     if not context_str:
         parsed = GroundedAnswer(
+            evidence_quote="NONE",
             abstained=True,
             abstention_reason="no matching passages were retrieved.",
             citations=[],
@@ -210,8 +251,8 @@ def answer_query(
         final_answer = _format_final_answer(parsed)
     else:
         confidence_note = (
-            "\nNOTE: Retrieval confidence is very low. Inspect the context strictly—"
-            "if it does not directly answer the question, set abstained=true.\n"
+            "\nNOTE: Retrieval confidence is very low. Unless an exact verbatim quote "
+            "directly answers the question, set evidence_quote='NONE' and abstained=true.\n"
             if low_confidence
             else ""
         )
@@ -224,6 +265,9 @@ def answer_query(
         parsed, token_usage, parse_fallback = _invoke_structured(llm, payload)
         usage.update(token_usage)
         verified_citations = _verify_citations(parsed, sources)
+        parsed, verified_citations = _enforce_abstention_consistency(
+            parsed, verified_citations
+        )
         final_answer = _format_final_answer(parsed)
 
     ms_llm = (time.perf_counter() - t3) * 1000

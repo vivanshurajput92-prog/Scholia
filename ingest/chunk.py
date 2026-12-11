@@ -1,3 +1,4 @@
+# ingest/chunk.py
 import json
 import os
 import re
@@ -6,6 +7,7 @@ from pathlib import Path
 
 from ingest.cache import doc_dir, doc_id_for
 from ingest.parse import load_doc_json
+from ingest.vision import load_vision_json
 
 TARGET_CHILD_TOKENS = 320
 MAX_CHILD_TOKENS = 380
@@ -59,11 +61,12 @@ def _write_json_atomic(path: Path, payload: dict) -> None:
 
 
 def _split_long_text(text: str, label: str, max_tokens: int) -> list[str]:
-    """Split a single oversized text/code element cleanly while keeping small ones intact."""
+    """Split a single oversized text/code/vision element cleanly while keeping small ones intact."""
     if estimate_tokens(text) <= max_tokens:
         return [text]
 
-    parts = text.splitlines() if label == "code" else _SENT_SPLIT_RE.split(text)
+    parts = text.splitlines() if label in ("code", "vision") else _SENT_SPLIT_RE.split(text)
+    joiner = "\n" if label in ("code", "vision") else " "
     pieces: list[str] = []
     buf: list[str] = []
     buf_toks = 0
@@ -73,10 +76,9 @@ def _split_long_text(text: str, label: str, max_tokens: int) -> list[str]:
         if not part:
             continue
         ptoks = estimate_tokens(part)
-        # Fallback if a single sentence/line still exceeds max_tokens
         if ptoks > max_tokens:
             if buf:
-                pieces.append(" ".join(buf))
+                pieces.append(joiner.join(buf))
                 buf, buf_toks = [], 0
             words = part.split()
             wbuf, wtoks = [], 0
@@ -93,14 +95,14 @@ def _split_long_text(text: str, label: str, max_tokens: int) -> list[str]:
             continue
 
         if buf and buf_toks + ptoks > max_tokens:
-            pieces.append(" ".join(buf))
+            pieces.append(joiner.join(buf))
             buf, buf_toks = [part], ptoks
         else:
             buf.append(part)
             buf_toks += ptoks
 
     if buf:
-        pieces.append(" ".join(buf))
+        pieces.append(joiner.join(buf))
     return pieces or [text]
 
 
@@ -136,7 +138,6 @@ def _flush_text_section(
     if not raw_elements:
         return []
 
-    # 1. Expand any oversized element into atomic units
     units: list[dict] = []
     for el in raw_elements:
         txt = (el.get("text") or "").strip()
@@ -154,7 +155,6 @@ def _flush_text_section(
     if not units:
         return []
 
-    # 2. Pack units into child chunks
     chunks: list[dict] = []
     n = len(units)
     start = 0
@@ -212,6 +212,7 @@ def _flush_text_section(
             "image_path": None,
             "ref_number": None,
             "is_references": is_references,
+            "has_vision_summary": False,
         })
         sub_idx += 1
 
@@ -231,12 +232,15 @@ def _flush_text_section(
     return chunks
 
 
-def chunk_document(doc_data: dict) -> list[dict]:
-    """Build canonical text, table, and figure chunks from a single doc.json dict."""
+def chunk_document(doc_data: dict, vision_data: dict | None = None) -> list[dict]:
+    """Build canonical text, table, and vision-enriched figure chunks from doc.json."""
     doc_id: str = doc_data["doc_id"]
     filename: str = doc_data["filename"]
     pages: list[dict] = doc_data.get("pages", [])
     elements: list[dict] = doc_data.get("elements", [])
+
+    vdata = vision_data if vision_data is not None else load_vision_json(doc_id)
+    vision_figures: dict = vdata.get("figures", {})
 
     is_slides = bool(pages) and (pages[0]["width"] > pages[0]["height"])
 
@@ -271,7 +275,7 @@ def chunk_document(doc_data: dict) -> list[dict]:
             continue
 
         etype = el["type"]
-        page_no = el["page_no"]
+        page_no = int(el["page_no"])
 
         if etype == "section_header":
             _flush_pending_text()
@@ -352,6 +356,7 @@ def chunk_document(doc_data: dict) -> list[dict]:
                 "image_path": None,
                 "ref_number": el.get("table_number"),
                 "is_references": False,
+                "has_vision_summary": False,
             })
 
         elif etype == "figure":
@@ -360,8 +365,14 @@ def chunk_document(doc_data: dict) -> list[dict]:
             fig_num = el.get("figure_number")
             img_path = el.get("image_path")
 
-            # Skip uncaptioned decorative/clipart figures until Day 6 Vision LLM pass
-            if not cap and len(ocr) < MIN_FIGURE_OCR_CHARS:
+            v_entry = vision_figures.get(img_path) if img_path else None
+            v_status = (v_entry or {}).get("status")
+            v_desc = ((v_entry or {}).get("description") or "").strip() if v_status == "ok" else ""
+
+            # Drop decorative uncaptioned graphics; keep any figure with caption, OCR, or VLM summary
+            if v_status == "skipped_decorative" and not cap:
+                continue
+            if not cap and len(ocr) < MIN_FIGURE_OCR_CHARS and not v_desc:
                 continue
 
             parts: list[str] = []
@@ -369,51 +380,59 @@ def chunk_document(doc_data: dict) -> list[dict]:
                 parts.append(f"Figure {fig_num}.")
             if cap:
                 parts.append(cap)
-            if ocr:
+            if v_desc:
+                parts.append(f"Visual description:\n{v_desc}")
+            if ocr and (not v_desc or len(ocr) <= 300):
                 parts.append(f"Figure labels/text: {ocr}")
-            body = "\n".join(parts).strip()
+            body = "\n\n".join(parts).strip()
 
-            # Floating figures landing after REFERENCES keep the last content section
             sec = last_content_section if in_references else current_section
-            embed_text = _format_embed_text(filename, sec, page_no, page_no, body)
-            chunks.append({
-                "chunk_id": make_chunk_id(doc_id, "figure", img_path or str(idx)),
-                "doc_id": doc_id,
-                "filename": filename,
-                "chunk_type": "figure",
-                "page_no": page_no,
-                "page_end": page_no,
-                "section_title": sec,
-                "text": body,
-                "parent_text": body,
-                "embed_text": embed_text,
-                "token_count": estimate_tokens(embed_text),
-                "element_indices": [idx],
-                "bbox": el.get("bbox"),
-                "image_path": img_path,
-                "ref_number": fig_num,
-                "is_references": False,
-                "has_vision_summary": False,
-            })
+            pieces = _split_long_text(body, "vision", MAX_CHILD_TOKENS)
+            key_base = img_path or str(idx)
+
+            for sub_idx, piece in enumerate(pieces):
+                key = key_base if len(pieces) == 1 else f"{key_base}:p{sub_idx}"
+                embed_text = _format_embed_text(filename, sec, page_no, page_no, piece)
+                chunks.append({
+                    "chunk_id": make_chunk_id(doc_id, "figure", key),
+                    "doc_id": doc_id,
+                    "filename": filename,
+                    "chunk_type": "figure",
+                    "page_no": page_no,
+                    "page_end": page_no,
+                    "section_title": sec,
+                    "text": piece,
+                    "parent_text": body,
+                    "embed_text": embed_text,
+                    "token_count": estimate_tokens(embed_text),
+                    "element_indices": [idx],
+                    "bbox": el.get("bbox"),
+                    "image_path": img_path,
+                    "ref_number": fig_num,
+                    "is_references": False,
+                    "has_vision_summary": bool(v_desc),
+                })
 
     _flush_pending_text()
     return chunks
 
 
 def build_and_save_chunks(pdf_path: str | Path) -> list[dict]:
-    """Load doc.json for a single PDF, generate chunks, and cache chunks.json."""
+    """Load doc.json + optional vision.json for one PDF, generate chunks, and cache chunks.json."""
     doc_id = doc_id_for(pdf_path)
     doc_data = load_doc_json(doc_id)
-    chunks = chunk_document(doc_data)
+    vision_data = load_vision_json(doc_id)
+    chunks = chunk_document(doc_data, vision_data=vision_data)
 
     out_path = doc_dir(doc_id) / "chunks.json"
     _write_json_atomic(
         out_path,
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "doc_id": doc_id,
             "filename": doc_data["filename"],
             "num_chunks": len(chunks),
+            "vision_enriched_chunks": sum(1 for c in chunks if c.get("has_vision_summary")),
             "chunks": chunks,
         },
     )

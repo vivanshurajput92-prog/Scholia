@@ -1,0 +1,3796 @@
+{
+  "benchmark_file": "eval\\questions.jsonl",
+  "indexed_files": [
+    "messy01.pdf",
+    "notes01.pdf",
+    "notes02.pdf",
+    "notes03.pdf",
+    "research01.pdf"
+  ],
+  "retrieval_ablation": {
+    "summary": {
+      "dense": {
+        "overall": {
+          "n": 30,
+          "doc_hit@5": 1.0,
+          "any_page_hit@5": 0.9667,
+          "page_recall@5": 0.8889,
+          "mrr@5": 0.8511
+        },
+        "by_type": {
+          "text": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.8889,
+            "mrr@5": 0.9583
+          },
+          "table": {
+            "n": 8,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9583,
+            "mrr@5": 0.7917
+          },
+          "figure": {
+            "n": 10,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9,
+            "page_recall@5": 0.8333,
+            "mrr@5": 0.77
+          }
+        },
+        "by_scope": {
+          "doc": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9306,
+            "mrr@5": 0.8611
+          },
+          "all": {
+            "n": 18,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9444,
+            "page_recall@5": 0.8611,
+            "mrr@5": 0.8444
+          }
+        }
+      },
+      "sparse": {
+        "overall": {
+          "n": 30,
+          "doc_hit@5": 1.0,
+          "any_page_hit@5": 0.9667,
+          "page_recall@5": 0.9389,
+          "mrr@5": 0.9
+        },
+        "by_type": {
+          "text": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9583,
+            "mrr@5": 0.9375
+          },
+          "table": {
+            "n": 8,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 1.0,
+            "mrr@5": 0.8438
+          },
+          "figure": {
+            "n": 10,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9,
+            "page_recall@5": 0.8667,
+            "mrr@5": 0.9
+          }
+        },
+        "by_scope": {
+          "doc": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9583,
+            "mrr@5": 0.875
+          },
+          "all": {
+            "n": 18,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9444,
+            "page_recall@5": 0.9259,
+            "mrr@5": 0.9167
+          }
+        }
+      },
+      "hybrid": {
+        "overall": {
+          "n": 30,
+          "doc_hit@5": 1.0,
+          "any_page_hit@5": 0.9333,
+          "page_recall@5": 0.9056,
+          "mrr@5": 0.8361
+        },
+        "by_type": {
+          "text": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9583,
+            "mrr@5": 0.9028
+          },
+          "table": {
+            "n": 8,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.875,
+            "page_recall@5": 0.875,
+            "mrr@5": 0.75
+          },
+          "figure": {
+            "n": 10,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9,
+            "page_recall@5": 0.8667,
+            "mrr@5": 0.825
+          }
+        },
+        "by_scope": {
+          "doc": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9167,
+            "page_recall@5": 0.875,
+            "mrr@5": 0.8611
+          },
+          "all": {
+            "n": 18,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9444,
+            "page_recall@5": 0.9259,
+            "mrr@5": 0.8194
+          }
+        }
+      },
+      "hybrid+rerank": {
+        "overall": {
+          "n": 30,
+          "doc_hit@5": 1.0,
+          "any_page_hit@5": 0.9667,
+          "page_recall@5": 0.9167,
+          "mrr@5": 0.89
+        },
+        "by_type": {
+          "text": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9306,
+            "mrr@5": 0.9167
+          },
+          "table": {
+            "n": 8,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 0.9583,
+            "mrr@5": 0.9
+          },
+          "figure": {
+            "n": 10,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9,
+            "page_recall@5": 0.8667,
+            "mrr@5": 0.85
+          }
+        },
+        "by_scope": {
+          "doc": {
+            "n": 12,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 1.0,
+            "page_recall@5": 1.0,
+            "mrr@5": 0.8917
+          },
+          "all": {
+            "n": 18,
+            "doc_hit@5": 1.0,
+            "any_page_hit@5": 0.9444,
+            "page_recall@5": 0.8611,
+            "mrr@5": 0.8889
+          }
+        }
+      }
+    },
+    "per_question": {
+      "q01": {
+        "dense": {
+          "id": "q01",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            7,
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.5,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes01.pdf:p4",
+            "notes01.pdf:p7",
+            "notes01.pdf:p8"
+          ]
+        },
+        "sparse": {
+          "id": "q01",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            7,
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.5,
+          "mrr@5": 0.25,
+          "top_hits": [
+            "notes01.pdf:p9",
+            "notes01.pdf:p4",
+            "notes01.pdf:p2"
+          ]
+        },
+        "hybrid": {
+          "id": "q01",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            7,
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.5,
+          "mrr@5": 0.3333,
+          "top_hits": [
+            "notes01.pdf:p4",
+            "notes01.pdf:p9",
+            "notes01.pdf:p7"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q01",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            7,
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes01.pdf:p8",
+            "notes01.pdf:p7",
+            "notes01.pdf:p4"
+          ]
+        }
+      },
+      "q02": {
+        "dense": {
+          "id": "q02",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            11,
+            14
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p13",
+            "notes01.pdf:p9",
+            "notes01.pdf:p10"
+          ]
+        },
+        "sparse": {
+          "id": "q02",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            11,
+            14
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p13",
+            "notes01.pdf:p9",
+            "notes01.pdf:p2"
+          ]
+        },
+        "hybrid": {
+          "id": "q02",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            11,
+            14
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p13",
+            "notes01.pdf:p9",
+            "notes01.pdf:p10"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q02",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            11,
+            14
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p13",
+            "notes01.pdf:p9",
+            "notes01.pdf:p7"
+          ]
+        }
+      },
+      "q03": {
+        "dense": {
+          "id": "q03",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            3,
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p4",
+            "notes02.pdf:p14"
+          ]
+        },
+        "sparse": {
+          "id": "q03",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            3,
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p4",
+            "notes02.pdf:p10"
+          ]
+        },
+        "hybrid": {
+          "id": "q03",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            3,
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p4",
+            "notes02.pdf:p4"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q03",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            3,
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p4",
+            "notes02.pdf:p7"
+          ]
+        }
+      },
+      "q04": {
+        "dense": {
+          "id": "q04",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            15
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p14",
+            "notes02.pdf:p17",
+            "notes02.pdf:p19"
+          ]
+        },
+        "sparse": {
+          "id": "q04",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            15
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p14",
+            "notes02.pdf:p15",
+            "notes02.pdf:p17"
+          ]
+        },
+        "hybrid": {
+          "id": "q04",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            15
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p14",
+            "notes02.pdf:p17",
+            "notes02.pdf:p15"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q04",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            15
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p14",
+            "notes02.pdf:p15",
+            "notes02.pdf:p8"
+          ]
+        }
+      },
+      "q05": {
+        "dense": {
+          "id": "q05",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5,
+            7,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p7",
+            "messy01.pdf:p5",
+            "messy01.pdf:p3"
+          ]
+        },
+        "sparse": {
+          "id": "q05",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5,
+            7,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p7",
+            "messy01.pdf:p5",
+            "messy01.pdf:p3"
+          ]
+        },
+        "hybrid": {
+          "id": "q05",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5,
+            7,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p7",
+            "messy01.pdf:p5",
+            "messy01.pdf:p3"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q05",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5,
+            7,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p7",
+            "messy01.pdf:p8",
+            "messy01.pdf:p5"
+          ]
+        }
+      },
+      "q06": {
+        "dense": {
+          "id": "q06",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            8,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p10",
+            "messy01.pdf:p5",
+            "messy01.pdf:p5"
+          ]
+        },
+        "sparse": {
+          "id": "q06",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            8,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p10",
+            "messy01.pdf:p10",
+            "messy01.pdf:p8"
+          ]
+        },
+        "hybrid": {
+          "id": "q06",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            8,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p10",
+            "messy01.pdf:p5",
+            "messy01.pdf:p10"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q06",
+          "type": "text",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            8,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p10",
+            "messy01.pdf:p8",
+            "messy01.pdf:p7"
+          ]
+        }
+      },
+      "q07": {
+        "dense": {
+          "id": "q07",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            15,
+            18
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p18",
+            "notes03.pdf:p19",
+            "notes03.pdf:p15"
+          ]
+        },
+        "sparse": {
+          "id": "q07",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            15,
+            18
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p18",
+            "notes03.pdf:p15",
+            "notes03.pdf:p5"
+          ]
+        },
+        "hybrid": {
+          "id": "q07",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            15,
+            18
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p18",
+            "notes03.pdf:p15",
+            "notes03.pdf:p17"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q07",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            15,
+            18
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p15",
+            "notes03.pdf:p18",
+            "notes03.pdf:p14"
+          ]
+        }
+      },
+      "q08": {
+        "dense": {
+          "id": "q08",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            17,
+            19,
+            20
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p18",
+            "notes03.pdf:p17"
+          ]
+        },
+        "sparse": {
+          "id": "q08",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            17,
+            19,
+            20
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p19",
+            "notes03.pdf:p16"
+          ]
+        },
+        "hybrid": {
+          "id": "q08",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            17,
+            19,
+            20
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p18",
+            "notes03.pdf:p19"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q08",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            17,
+            19,
+            20
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p19",
+            "notes03.pdf:p16"
+          ]
+        }
+      },
+      "q09": {
+        "dense": {
+          "id": "q09",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            21,
+            31
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.5,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p21",
+            "notes03.pdf:p30",
+            "notes03.pdf:p13"
+          ]
+        },
+        "sparse": {
+          "id": "q09",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            21,
+            31
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p31",
+            "notes03.pdf:p30",
+            "notes03.pdf:p27"
+          ]
+        },
+        "hybrid": {
+          "id": "q09",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            21,
+            31
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes03.pdf:p30",
+            "notes03.pdf:p21",
+            "notes03.pdf:p27"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q09",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            21,
+            31
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.5,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes03.pdf:p30",
+            "notes03.pdf:p31",
+            "notes03.pdf:p27"
+          ]
+        }
+      },
+      "q10": {
+        "dense": {
+          "id": "q10",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p4",
+            "research01.pdf:p5",
+            "research01.pdf:p3"
+          ]
+        },
+        "sparse": {
+          "id": "q10",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p4",
+            "research01.pdf:p3",
+            "research01.pdf:p2"
+          ]
+        },
+        "hybrid": {
+          "id": "q10",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p3",
+            "research01.pdf:p4",
+            "research01.pdf:p4"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q10",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p3",
+            "research01.pdf:p2",
+            "research01.pdf:p4"
+          ]
+        }
+      },
+      "q11": {
+        "dense": {
+          "id": "q11",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p9",
+            "research01.pdf:p8"
+          ]
+        },
+        "sparse": {
+          "id": "q11",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p8",
+            "research01.pdf:p9"
+          ]
+        },
+        "hybrid": {
+          "id": "q11",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p9",
+            "research01.pdf:p8"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q11",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p19",
+            "research01.pdf:p9"
+          ]
+        }
+      },
+      "q12": {
+        "dense": {
+          "id": "q12",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            18,
+            19
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p19",
+            "research01.pdf:p1",
+            "research01.pdf:p2"
+          ]
+        },
+        "sparse": {
+          "id": "q12",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            18,
+            19
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p19",
+            "research01.pdf:p19",
+            "research01.pdf:p1"
+          ]
+        },
+        "hybrid": {
+          "id": "q12",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            18,
+            19
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p19",
+            "research01.pdf:p1",
+            "research01.pdf:p19"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q12",
+          "type": "text",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            18,
+            19
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p19",
+            "research01.pdf:p1",
+            "research01.pdf:p18"
+          ]
+        }
+      },
+      "q13": {
+        "dense": {
+          "id": "q13",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            8,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p8",
+            "notes02.pdf:p9",
+            "notes02.pdf:p12"
+          ]
+        },
+        "sparse": {
+          "id": "q13",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            8,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p8",
+            "notes02.pdf:p7",
+            "notes02.pdf:p9"
+          ]
+        },
+        "hybrid": {
+          "id": "q13",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            8,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p8",
+            "notes02.pdf:p9",
+            "notes02.pdf:p7"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q13",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            8,
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p8",
+            "notes02.pdf:p9",
+            "notes02.pdf:p12"
+          ]
+        }
+      },
+      "q14": {
+        "dense": {
+          "id": "q14",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes02.pdf:p8",
+            "notes02.pdf:p9",
+            "notes02.pdf:p12"
+          ]
+        },
+        "sparse": {
+          "id": "q14",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p9",
+            "notes02.pdf:p8",
+            "notes02.pdf:p7"
+          ]
+        },
+        "hybrid": {
+          "id": "q14",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes02.pdf:p8",
+            "notes02.pdf:p9",
+            "notes02.pdf:p12"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q14",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p9",
+            "notes02.pdf:p8",
+            "notes02.pdf:p12"
+          ]
+        }
+      },
+      "q15": {
+        "dense": {
+          "id": "q15",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.3333,
+          "top_hits": [
+            "messy01.pdf:p2",
+            "messy01.pdf:p10",
+            "messy01.pdf:p5"
+          ]
+        },
+        "sparse": {
+          "id": "q15",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.25,
+          "top_hits": [
+            "messy01.pdf:p3",
+            "messy01.pdf:p2",
+            "messy01.pdf:p11"
+          ]
+        },
+        "hybrid": {
+          "id": "q15",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 0,
+          "page_recall@5": 0.0,
+          "mrr@5": 0.0,
+          "top_hits": [
+            "messy01.pdf:p2",
+            "messy01.pdf:p3",
+            "messy01.pdf:p10"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q15",
+          "type": "table",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.2,
+          "top_hits": [
+            "messy01.pdf:p3",
+            "messy01.pdf:p2",
+            "messy01.pdf:p7"
+          ]
+        }
+      },
+      "q16": {
+        "dense": {
+          "id": "q16",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "messy01.pdf:p3",
+            "messy01.pdf:p5",
+            "messy01.pdf:p2"
+          ]
+        },
+        "sparse": {
+          "id": "q16",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "messy01.pdf:p3",
+            "messy01.pdf:p5",
+            "messy01.pdf:p2"
+          ]
+        },
+        "hybrid": {
+          "id": "q16",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "messy01.pdf:p3",
+            "messy01.pdf:p5",
+            "messy01.pdf:p2"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q16",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p5",
+            "messy01.pdf:p3",
+            "messy01.pdf:p7"
+          ]
+        }
+      },
+      "q17": {
+        "dense": {
+          "id": "q17",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            33
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p33",
+            "notes03.pdf:p30",
+            "notes03.pdf:p28"
+          ]
+        },
+        "sparse": {
+          "id": "q17",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            33
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p33",
+            "notes03.pdf:p27",
+            "notes03.pdf:p30"
+          ]
+        },
+        "hybrid": {
+          "id": "q17",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            33
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p33",
+            "notes03.pdf:p30",
+            "notes03.pdf:p27"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q17",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            33
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p33",
+            "notes03.pdf:p28",
+            "notes03.pdf:p33"
+          ]
+        }
+      },
+      "q18": {
+        "dense": {
+          "id": "q18",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            39
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p39",
+            "notes03.pdf:p39",
+            "notes03.pdf:p38"
+          ]
+        },
+        "sparse": {
+          "id": "q18",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            39
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p39",
+            "notes03.pdf:p39",
+            "notes03.pdf:p30"
+          ]
+        },
+        "hybrid": {
+          "id": "q18",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            39
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p39",
+            "notes03.pdf:p39",
+            "notes03.pdf:p38"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q18",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            39
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p39",
+            "notes03.pdf:p39",
+            "notes03.pdf:p30"
+          ]
+        }
+      },
+      "q19": {
+        "dense": {
+          "id": "q19",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            6,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p6",
+            "research01.pdf:p6",
+            "research01.pdf:p12"
+          ]
+        },
+        "sparse": {
+          "id": "q19",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            6,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p12",
+            "research01.pdf:p12",
+            "research01.pdf:p6"
+          ]
+        },
+        "hybrid": {
+          "id": "q19",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            6,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p12",
+            "research01.pdf:p6",
+            "research01.pdf:p6"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q19",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            6,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p12",
+            "research01.pdf:p12",
+            "research01.pdf:p6"
+          ]
+        }
+      },
+      "q20": {
+        "dense": {
+          "id": "q20",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9,
+            10,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p12",
+            "research01.pdf:p12",
+            "research01.pdf:p10"
+          ]
+        },
+        "sparse": {
+          "id": "q20",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9,
+            10,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p10",
+            "research01.pdf:p16",
+            "research01.pdf:p12"
+          ]
+        },
+        "hybrid": {
+          "id": "q20",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9,
+            10,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p12",
+            "research01.pdf:p10",
+            "research01.pdf:p12"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q20",
+          "type": "table",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9,
+            10,
+            12
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p10",
+            "research01.pdf:p12",
+            "research01.pdf:p14"
+          ]
+        }
+      },
+      "q21": {
+        "dense": {
+          "id": "q21",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p4",
+            "messy01.pdf:p3",
+            "messy01.pdf:p2"
+          ]
+        },
+        "sparse": {
+          "id": "q21",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p4",
+            "messy01.pdf:p2",
+            "messy01.pdf:p3"
+          ]
+        },
+        "hybrid": {
+          "id": "q21",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p4",
+            "messy01.pdf:p3",
+            "messy01.pdf:p2"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q21",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "messy01.pdf",
+          "expected_pages": [
+            4
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "messy01.pdf:p4",
+            "messy01.pdf:p3",
+            "messy01.pdf:p2"
+          ]
+        }
+      },
+      "q22": {
+        "dense": {
+          "id": "q22",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            5,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p5",
+            "notes01.pdf:p8",
+            "notes01.pdf:p7"
+          ]
+        },
+        "sparse": {
+          "id": "q22",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            5,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p9",
+            "notes01.pdf:p7",
+            "notes01.pdf:p4"
+          ]
+        },
+        "hybrid": {
+          "id": "q22",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            5,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p5",
+            "notes01.pdf:p7",
+            "notes01.pdf:p9"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q22",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes01.pdf",
+          "expected_pages": [
+            5,
+            10
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes01.pdf:p5",
+            "notes01.pdf:p9",
+            "notes01.pdf:p4"
+          ]
+        }
+      },
+      "q23": {
+        "dense": {
+          "id": "q23",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            2
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "notes02.pdf:p6",
+            "notes02.pdf:p2",
+            "notes02.pdf:p4"
+          ]
+        },
+        "sparse": {
+          "id": "q23",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            2
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p15",
+            "notes02.pdf:p19"
+          ]
+        },
+        "hybrid": {
+          "id": "q23",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            2
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p15",
+            "notes02.pdf:p4"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q23",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            2
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p2",
+            "notes02.pdf:p7",
+            "notes02.pdf:p15"
+          ]
+        }
+      },
+      "q24": {
+        "dense": {
+          "id": "q24",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p13",
+            "notes02.pdf:p18",
+            "notes02.pdf:p16"
+          ]
+        },
+        "sparse": {
+          "id": "q24",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p13",
+            "notes02.pdf:p18",
+            "notes02.pdf:p16"
+          ]
+        },
+        "hybrid": {
+          "id": "q24",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p13",
+            "notes02.pdf:p18",
+            "notes02.pdf:p16"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q24",
+          "type": "figure",
+          "scope": "doc",
+          "expected_doc": "notes02.pdf",
+          "expected_pages": [
+            13
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes02.pdf:p13",
+            "notes02.pdf:p16",
+            "notes02.pdf:p18"
+          ]
+        }
+      },
+      "q25": {
+        "dense": {
+          "id": "q25",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            35,
+            37
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p35",
+            "notes03.pdf:p39",
+            "notes03.pdf:p37"
+          ]
+        },
+        "sparse": {
+          "id": "q25",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            35,
+            37
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p37",
+            "notes03.pdf:p38",
+            "notes03.pdf:p27"
+          ]
+        },
+        "hybrid": {
+          "id": "q25",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            35,
+            37
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p37",
+            "notes03.pdf:p35",
+            "notes03.pdf:p39"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q25",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            35,
+            37
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "notes03.pdf:p37",
+            "notes03.pdf:p39",
+            "notes03.pdf:p35"
+          ]
+        }
+      },
+      "q26": {
+        "dense": {
+          "id": "q26",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            10,
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 0,
+          "page_recall@5": 0.0,
+          "mrr@5": 0.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p14",
+            "notes03.pdf:p16"
+          ]
+        },
+        "sparse": {
+          "id": "q26",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            10,
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 0,
+          "page_recall@5": 0.0,
+          "mrr@5": 0.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p12",
+            "notes03.pdf:p3"
+          ]
+        },
+        "hybrid": {
+          "id": "q26",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            10,
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 0,
+          "page_recall@5": 0.0,
+          "mrr@5": 0.0,
+          "top_hits": [
+            "notes03.pdf:p20",
+            "notes03.pdf:p14",
+            "notes03.pdf:p16"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q26",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "notes03.pdf",
+          "expected_pages": [
+            10,
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 0,
+          "page_recall@5": 0.0,
+          "mrr@5": 0.0,
+          "top_hits": [
+            "notes03.pdf:p16",
+            "notes03.pdf:p15",
+            "notes03.pdf:p14"
+          ]
+        }
+      },
+      "q27": {
+        "dense": {
+          "id": "q27",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p5",
+            "research01.pdf:p17"
+          ]
+        },
+        "sparse": {
+          "id": "q27",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p5",
+            "research01.pdf:p21"
+          ]
+        },
+        "hybrid": {
+          "id": "q27",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p5",
+            "research01.pdf:p5"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q27",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            5
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p5",
+            "research01.pdf:p4"
+          ]
+        }
+      },
+      "q28": {
+        "dense": {
+          "id": "q28",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.2,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p17",
+            "research01.pdf:p8"
+          ]
+        },
+        "sparse": {
+          "id": "q28",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p11",
+            "research01.pdf:p15",
+            "research01.pdf:p5"
+          ]
+        },
+        "hybrid": {
+          "id": "q28",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 0.25,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p15",
+            "research01.pdf:p17"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q28",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            11
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p11",
+            "research01.pdf:p17",
+            "research01.pdf:p15"
+          ]
+        }
+      },
+      "q29": {
+        "dense": {
+          "id": "q29",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p12",
+            "research01.pdf:p18"
+          ]
+        },
+        "sparse": {
+          "id": "q29",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p10",
+            "research01.pdf:p15"
+          ]
+        },
+        "hybrid": {
+          "id": "q29",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p10",
+            "research01.pdf:p12"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q29",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            9
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 1.0,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p9",
+            "research01.pdf:p13",
+            "research01.pdf:p14"
+          ]
+        }
+      },
+      "q30": {
+        "dense": {
+          "id": "q30",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            3,
+            5,
+            21
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.3333,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p13",
+            "research01.pdf:p4"
+          ]
+        },
+        "sparse": {
+          "id": "q30",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            3,
+            5,
+            21
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p21",
+            "research01.pdf:p4"
+          ]
+        },
+        "hybrid": {
+          "id": "q30",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            3,
+            5,
+            21
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 1.0,
+          "top_hits": [
+            "research01.pdf:p5",
+            "research01.pdf:p4",
+            "research01.pdf:p5"
+          ]
+        },
+        "hybrid+rerank": {
+          "id": "q30",
+          "type": "figure",
+          "scope": "all",
+          "expected_doc": "research01.pdf",
+          "expected_pages": [
+            3,
+            5,
+            21
+          ],
+          "doc_hit@5": 1,
+          "any_page_hit@5": 1,
+          "page_recall@5": 0.6667,
+          "mrr@5": 0.5,
+          "top_hits": [
+            "research01.pdf:p20",
+            "research01.pdf:p21",
+            "research01.pdf:p5"
+          ]
+        }
+      }
+    }
+  },
+  "e2e_eval": {
+    "summary": {
+      "generator_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "judge_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "answerable_overall": {
+        "n": 30,
+        "correctness_pct": 35.0,
+        "faithfulness_pct": 38.3,
+        "citation_page_hit_pct": 60.0,
+        "citation_page_recall_pct": 47.2,
+        "false_abstention_pct": 40.0
+      },
+      "by_type": {
+        "text": {
+          "n": 12,
+          "correctness_pct": 41.7,
+          "faithfulness_pct": 41.7,
+          "citation_page_hit_pct": 50.0,
+          "citation_page_recall_pct": 37.5,
+          "false_abstention_pct": 50.0
+        },
+        "table": {
+          "n": 8,
+          "correctness_pct": 43.8,
+          "faithfulness_pct": 43.8,
+          "citation_page_hit_pct": 75.0,
+          "citation_page_recall_pct": 66.7,
+          "false_abstention_pct": 25.0
+        },
+        "figure": {
+          "n": 10,
+          "correctness_pct": 20.0,
+          "faithfulness_pct": 30.0,
+          "citation_page_hit_pct": 60.0,
+          "citation_page_recall_pct": 43.3,
+          "false_abstention_pct": 40.0
+        }
+      },
+      "by_scope": {
+        "doc": {
+          "n": 12,
+          "correctness_pct": 25.0,
+          "faithfulness_pct": 25.0,
+          "citation_page_hit_pct": 25.0,
+          "citation_page_recall_pct": 20.8,
+          "false_abstention_pct": 75.0
+        },
+        "all": {
+          "n": 18,
+          "correctness_pct": 41.7,
+          "faithfulness_pct": 47.2,
+          "citation_page_hit_pct": 83.3,
+          "citation_page_recall_pct": 64.8,
+          "false_abstention_pct": 16.7
+        }
+      },
+      "abstention": {
+        "unanswerable_total": 3,
+        "true_abstentions": 3,
+        "abstention_recall_pct": 100.0,
+        "false_abstentions_on_answerable": 12,
+        "abstention_precision_pct": 20.0
+      },
+      "structured_parse_ok_pct": 97.0,
+      "judge_parse_ok_pct": 100.0,
+      "latency_ms": {
+        "hybrid_p50": 148.1,
+        "rerank_p50": 6045.4,
+        "llm_p50": 3950.9,
+        "total_p50": 10452.3,
+        "total_p95": 19198.2,
+        "total_mean": 11663.7
+      }
+    },
+    "records": [
+      {
+        "id": "q01",
+        "type": "text",
+        "scope": "doc",
+        "expected_doc": "notes01.pdf",
+        "expected_pages": [
+          7,
+          13
+        ],
+        "question": "By what factor do the upper-level population density N_u and the exponential gain drop when saturation intensity I_sat is reached, and what assumption about decay processes is required to simplify the end-region intensity balance into exp(sigma_ul^H(v) * N_u * L) = 16 * (L_sat / d_a)^2?",
+        "reference_answer": "At z = L_sat, 1/tau_u = B_ul(v)*I/c, so N_u = R_u*tau_u/2 (decreases by a factor of 2) and the exponential growth factor also drops by roughly a factor of 2. Deriving exp(sigma_ul^H(v)*N_u*L) = 16*(L_sat/d_a)^2 assumes radiative decay is the only decay process from u to l, so tau_u = 1/A_ul.",
+        "generated_answer": "Insufficient evidence in the provided documents: The specific factor by which N_u drops and the gain drops at I_sat, and the exact assumption that transforms the end-region intensity balance into exp(sigma_ul^H(v) * N_u * L) = 16 * (L_sat / d_a)^2 are not explicitly stated in the provided Context Blocks. The blocks discuss saturation intensity, population decay, and gain reduction by ~factor of 2, but do not give the requested factor or the specific assumption linking to that equation form.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.4798,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is marked answerable and the reference answer provides the factor of 2 and the radiative-decay-only assumption; the generated answer wrongly abstains and leaks no outside answer, so both correctness and faithfulness are 0.",
+        "latency_ms": {
+          "hybrid": 195.4,
+          "rerank": 5496.0,
+          "context": 0.8,
+          "llm": 2770.0,
+          "total": 8462.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2995,
+          "output_tokens": 193
+        }
+      },
+      {
+        "id": "q02",
+        "type": "text",
+        "scope": "doc",
+        "expected_doc": "notes01.pdf",
+        "expected_pages": [
+          11,
+          14
+        ],
+        "question": "How is one gain length l_g defined mathematically, and what two distinct physical issues arise if the starting region is chosen much shorter or much longer than l_g?",
+        "reference_answer": "l_g is defined by sigma_ul^H(v)*Delta_N_ul*l_g ~= sigma_ul^H(v)*N_u*l_g = 1 (with l_g < L). A much shorter region leaves out a significant amount of energy that could be amplified; a much longer region forces a shorter exponential growth length than L_sat, reducing the energy gained through amplification.",
+        "generated_answer": "Insufficient evidence in the provided documents: the retrieved passages do not explicitly state the requested information.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": true,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9785,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is marked answerable, but the model abstained despite sufficient context; it failed to provide the definition of l_g or the two physical issues, so both correctness and faithfulness are 0.",
+        "latency_ms": {
+          "hybrid": 241.6,
+          "rerank": 7559.9,
+          "context": 0.6,
+          "llm": 10677.7,
+          "total": 18479.9
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2646,
+          "output_tokens": 56
+        }
+      },
+      {
+        "id": "q03",
+        "type": "text",
+        "scope": "doc",
+        "expected_doc": "notes02.pdf",
+        "expected_pages": [
+          3,
+          5
+        ],
+        "question": "Why is the reasoning that an amplifier with a low L_sat/d_a requires less gain called erroneous when comparing a sphere (L_sat/d_a = 1) to a long cylinder (L_sat/d_a = 100)?",
+        "reference_answer": "Although a sphere saturates at a lower exponential gain coefficient (2.7, growth factor e^2.7 = 15 vs. 12 and e^12 = 1.6e5 for the cylinder), its symmetry emits radiation equally in all directions so the beam diverges rapidly like an incoherent spherical source instead of forming a low-divergence directional beam.",
+        "generated_answer": "The reasoning is erroneous because a long cylinder with L_sat/d_a ≈ 100 produces an exponential gain of ~1.6 × 10⁵, leading to extremely intense beams with very low divergence, while a sphere with L_sat/d_a ≈ 1 only achieves an exponential growth factor of e ≈ 2.7. Despite the sphere requiring less gain to reach saturation, its radiation diverges rapidly in all directions due to spherical symmetry, making it impractical for producing a well-defined laser beam compared to the elongated medium.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9976,
+        "cited": [
+          "notes02.pdf:p2-5"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer accurately captures the reference's key facts: sphere saturates at lower gain (e^2.7 ≈ 15) but radiates isotropically with rapid divergence, whereas the long cylinder reaches much higher gain (e^12 ≈ 1.6×10^5) and forms a low-divergence directional beam. All claims are grounded in the retrieved context and reference answer.",
+        "latency_ms": {
+          "hybrid": 99.5,
+          "rerank": 5707.7,
+          "context": 28.1,
+          "llm": 8876.1,
+          "total": 14711.5
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 4162,
+          "output_tokens": 602
+        }
+      },
+      {
+        "id": "q04",
+        "type": "text",
+        "scope": "doc",
+        "expected_doc": "notes02.pdf",
+        "expected_pages": [
+          15
+        ],
+        "question": "What reflectivity is used on the front mirror of a two-mirror laser and why, and what two factors determine whether a two-mirror laser can reach I_sat (specifying which applies only to pulsed lasers)?",
+        "reference_answer": "A 99% reflective front mirror allows a slight leak so part of the beam escapes as an observable signal. Reaching I_sat requires: (1) net gain per round trip exceeding transmission, scattering, and absorption losses, and (2) sufficient gain duration t_s for enough passes to reach I_sat (relevant to pulsed lasers only).",
+        "generated_answer": "In a two-mirror laser, the front mirror uses 99% reflectivity, allowing a slight \"leak\" out of the end so that a portion of the beam can escape and provide an observable signal. The two factors determining whether a two-mirror laser can reach saturation intensity are: (1) net gain per round trip, where all losses (transmission, scattering, and absorption) must be lower than the gain per round trip; and (2) sufficient gain duration, which applies only to pulsed lasers and requires that the gain duration last long enough to allow a sufficient number of passes through the amplifier for the beam to reach I_sat.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9982,
+        "cited": [
+          "notes02.pdf:p14-16"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer matches all key facts in the reference answer: 99% front-mirror reflectivity for a slight leak/observable signal, net gain per round trip exceeding transmission/scattering/absorption losses, and sufficient gain duration relevant only to pulsed lasers. Every claim is supported by the retrieved context, with no outside information introduced.",
+        "latency_ms": {
+          "hybrid": 189.2,
+          "rerank": 5628.1,
+          "context": 0.6,
+          "llm": 4634.4,
+          "total": 10452.3
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 3401,
+          "output_tokens": 392
+        }
+      },
+      {
+        "id": "q05",
+        "type": "text",
+        "scope": "doc",
+        "expected_doc": "messy01.pdf",
+        "expected_pages": [
+          5,
+          7,
+          9
+        ],
+        "question": "Why was the mean stage rotation angle rounded from 8.8 degrees to 9 degrees, and why was Delta_theta = 2 degrees (0.0349 rad) instead of 1 degree used in the refractive index uncertainty calculation?",
+        "reference_answer": "8.8 degrees was rounded to 9 degrees to match the circular scale's least count (1 degree). Delta_theta = 2 * LC = 2 degrees (0.0349 rad) was used because taking a difference between initial and final readings introduces least-count error in both measurements.",
+        "generated_answer": "Insufficient evidence in the provided documents: The provided Context Blocks do not contain explicit explanations for why the mean stage rotation angle was rounded from 8.8° to 9°, nor why Δθ = 2° (0.0349 rad) was used instead of 1° in the refractive index uncertainty calculation. The blocks only show the computed values and formulas, not the reasoning behind the choices.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.8627,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is answerable from the retrieved context, which explicitly states the rounding was to match the least count and that Δθ = 2° accounts for least-count error in both initial and final readings. The generated answer wrongly abstained and therefore missed all key facts.",
+        "latency_ms": {
+          "hybrid": 109.2,
+          "rerank": 4769.8,
+          "context": 0.4,
+          "llm": 1934.7,
+          "total": 6814.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2541,
+          "output_tokens": 166
+        }
+      },
+      {
+        "id": "q06",
+        "type": "text",
+        "scope": "doc",
+        "expected_doc": "messy01.pdf",
+        "expected_pages": [
+          8,
+          10
+        ],
+        "question": "Which specific d' values were substituted into the denominators of |Delta(Delta)/Delta| and |Delta_lambda/lambda| and why, and what were the final reported results with uncertainties for Delta, n, and lambda?",
+        "reference_answer": "The smallest observed displacements (d' = 0.24 mm for Delta and d' = 0.28 mm for lambda) were used to maximize the calculated error. Final results: Delta = (1.96 +/- 0.08) x 10^-2, n = 1.64 +/- 0.47, and lambda = (569.56 +/- 44.07) nm.",
+        "generated_answer": "Insufficient evidence in the provided documents: The specific d' values substituted into the denominators of |Δ(Δ)/Δ| and |Δλ/λ| are not explicitly stated in the Context Blocks. The blocks contain calculated Δ values and a final λ result, but do not explain which d' values were used in the error propagation denominators or why. The final reported results for Δ, n, and λ are present but the requested explanatory detail about d' selection is missing.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.0013,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is marked answerable and the reference answer provides the specific d' values (0.24 mm for Δ and 0.28 mm for λ) and the final results. The generated answer abstained despite sufficient evidence in the context, leaking no outside answer but failing to provide the required information; therefore both correctness and faithfulness are 0.",
+        "latency_ms": {
+          "hybrid": 170.1,
+          "rerank": 5065.5,
+          "context": 0.3,
+          "llm": 5862.5,
+          "total": 11098.5
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2319,
+          "output_tokens": 180
+        }
+      },
+      {
+        "id": "q07",
+        "type": "text",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          15,
+          18
+        ],
+        "question": "In the Stacks lecture slides, what C code is actually displayed on the slide titled 'Checking for Stack Full', and how do the array and linked-list push functions differ in the failure messages they print when full?",
+        "reference_answer": "The 'Checking for Stack Full' slide mistakenly repeats the isempty functions (checking s->top == -1 and top == NULL) instead of implementing isfull. In push, the array version checks s->top == (MAXSIZE-1) and prints 'Stack overflow', while the linked-list version checks new == NULL after malloc and prints 'Stack is full' (both call exit(-1)).",
+        "generated_answer": "The slide titled 'Checking for Stack Full' displays the array implementation's isempty function checking if s->top == -1, and the linked-list implementation's isempty function checking if top == NULL. The array push function prints \"Stack overflow\" when full, while the linked-list push function prints \"Stack is empty\" when full.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.5567,
+        "cited": [
+          "notes03.pdf:p18"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.5,
+        "correctness": 1,
+        "faithfulness": 1,
+        "judge_rationale": "The generated answer correctly identifies that the slide repeats isempty checks (s->top == -1 and top == NULL) rather than isfull, and correctly states the array push prints \"Stack overflow\". However, it incorrectly states the linked-list push prints \"Stack is empty\" when full; the retrieved context shows it prints \"Stack is full\". This is a minor factual error affecting both correctness and faithfulness.",
+        "latency_ms": {
+          "hybrid": 224.3,
+          "rerank": 6162.3,
+          "context": 0.3,
+          "llm": 2323.8,
+          "total": 8710.8
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1997,
+          "output_tokens": 253
+        }
+      },
+      {
+        "id": "q08",
+        "type": "text",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          17,
+          19,
+          20
+        ],
+        "question": "Comparing the complete array and linked-list stack main() examples, why does the array example call isempty(&B) whereas the linked-list example calls isempty(B), and what two integers does printf output?",
+        "reference_answer": "In the array example, B is a stack struct variable so &B passes stack *; in the linked-list example, B is already a stack * pointer and isempty(stack *top) expects a single pointer. The printf call outputs 30 and 5.",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks contain code snippets for array and linked-list stack examples, but they do not explicitly explain why the array example calls isempty(&B) while the linked-list example calls isempty(B), nor do they state the exact output of the printf statements in the main() functions. The code snippets are truncated or contain formatting artifacts, and the specific reasoning or output values are not provided in the given blocks.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.8282,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is answerable from the context: array B is a stack struct variable (needs &B to pass stack *), linked-list B is already stack * (passed directly), and printf outputs 30 and 5. The generated answer wrongly abstained and provided no outside answer.",
+        "latency_ms": {
+          "hybrid": 1000.3,
+          "rerank": 5422.6,
+          "context": 0.4,
+          "llm": 4874.4,
+          "total": 11297.7
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2090,
+          "output_tokens": 172
+        }
+      },
+      {
+        "id": "q09",
+        "type": "text",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          21,
+          31
+        ],
+        "question": "What C data structures and macro constants are used to let a single stack store multiple object types, and what is the tie-breaking rule when an incoming operator has equal precedence to the stack top during infix-to-postfix conversion?",
+        "reference_answer": "A struct stackElement wraps an int elemType tag (macros INT 1, FLOAT 2, STRING 3) and a union element (int iElem, float fElem, char *sElem), stored in items[STACKSIZE] with STACKSIZE 100. For equal precedence, left-to-right associativity pops and prints the stack top before pushing the incoming operator, while right-to-left associativity pushes the incoming operator directly.",
+        "generated_answer": "A single stack that stores multiple object types (operands and operators) is implemented in C using `void*` pointers or a union type, allowing the stack to hold heterogeneous data. The tie-breaking rule when an incoming operator has equal precedence to the stack top is: if the association is left to right, pop and print the top of the stack before pushing the incoming operator; if the association is right to left, push the incoming operator onto the stack without popping.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.673,
+        "cited": [
+          "notes03.pdf:p31",
+          "notes03.pdf:p32"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.5,
+        "correctness": 1,
+        "faithfulness": 1,
+        "judge_rationale": "The generated answer correctly describes the tie-breaking rule for equal precedence but only vaguely references \"void* pointers or a union type\" without naming the specific struct stackElement, elemType tag macros (INT/FLOAT/STRING), union element fields, items array, or STACKSIZE constant from the reference. It also does not ground these details in the retrieved context, which lacks them entirely.",
+        "latency_ms": {
+          "hybrid": 140.0,
+          "rerank": 5099.9,
+          "context": 0.2,
+          "llm": 8004.5,
+          "total": 13244.5
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1717,
+          "output_tokens": 341
+        }
+      },
+      {
+        "id": "q10",
+        "type": "text",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          4
+        ],
+        "question": "Why do Zhu et al. reject Donlon et al.'s (2024) 2D causticality formula (Equation 3), and how do they estimate the background b-hat in Equations 4-5 to avoid spurious residuals at the peak and wings?",
+        "reference_answer": "In Equation 3, a smooth background b dominates the denominator (4*b^2), so C measures chevron contrast rather than asymmetry; subtracting b instead makes the ratio unbounded for antisymmetric patterns and noisy in sparse samples. Zhu et al. estimate b-hat only from the folded map 0.5*(N_+ + N_-) as the constant term of a local quadratic in (r, v_r) fitted by Poisson maximum likelihood in a Gaussian window (sigma_r = 0.48 kpc, sigma_v = 320 km/s).",
+        "generated_answer": "Insufficient evidence in the provided documents: The provided Context Blocks do not contain the name 'Zhu' or any discussion of rejecting Donlon et al.'s (2024) 2D causticality formula (Equation 3). The blocks describe Donlon et al.'s own definitions and methods, but do not reference Zhu et al.'s rejection or background estimation methods beyond Donlon et al.'s own framework. The question asks about Zhu et al.'s reasoning and background estimation, which is absent from the Context Blocks.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.1934,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is marked answerable, but the generated answer abstained despite the reference answer containing key facts; this is a wrongful abstention and no outside answer was leaked, so both scores are 0.",
+        "latency_ms": {
+          "hybrid": 167.3,
+          "rerank": 7450.7,
+          "context": 28.0,
+          "llm": 2514.9,
+          "total": 10161.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 3463,
+          "output_tokens": 193
+        }
+      },
+      {
+        "id": "q11",
+        "type": "text",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          9
+        ],
+        "question": "Using the resonant pendulum equations (Equations 12-13) and barred orbit families, why do prograde bar-resonant orbits split into two L_z populations while retrograde orbits have only one, and what happens to orbital trapping when lambda >= 1?",
+        "reference_answer": "Prograde resonant orbits stem from two parent families—x1 (major-axis aligned) and x2/x3 (minor-axis aligned)—giving low-L_z (0 to pi/2) and high-L_z (pi/2 to pi) populations. Retrograde orbits have only one parent family (x4, parallel to the minor axis). When deceleration is fast enough that lambda >= 1, the trapped region of the tilted pendulum potential vanishes and no particles are trapped.",
+        "generated_answer": "Prograde bar-resonant orbits split into two Lz populations because the pendulum equation's solutions between 0 and π/2 correspond to particles with lower Js/Lz, while solutions between π/2 and π correspond to higher Lz for prograde stars; this yields a low-Lz and a high-Lz population for each resonant mode l/m. Retrograde orbits have only one population because their parent orbit family (x4) is aligned with the minor axis and does not produce the same dual-solution structure. When λ ≥ 1, the effective potential's trapped region vanishes, and no particles become trapped in resonant orbits due to the rapid bar deceleration.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9954,
+        "cited": [
+          "research01.pdf:p9"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer accurately captures all key facts from the reference: prograde orbits split into low- and high-Lz populations due to two parent families (x1 and x2/x3), retrograde orbits have one population from x4, and lambda >= 1 eliminates trapping. All claims are grounded in the retrieved context and reference answer.",
+        "latency_ms": {
+          "hybrid": 120.7,
+          "rerank": 7878.0,
+          "context": 1.2,
+          "llm": 29076.8,
+          "total": 37076.7
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 5088,
+          "output_tokens": 496
+        }
+      },
+      {
+        "id": "q12",
+        "type": "text",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          18,
+          19
+        ],
+        "question": "Even under Zhu et al.'s dual-origin model for radial chevrons (accreted debris plus decelerating bar resonances on heated in-situ stars), what three unresolved tensions remain against observations and simulations?",
+        "reference_answer": "(1) The fiducial bar B1 predicts much weaker prograde asymmetry (C = 0.20 +/- 0.02) than observed (C ~= 0.8); (2) the bar predicts an asymmetric retrograde resonant chevron near r ~= 8 kpc (C ~= 0.4) that is missing in ~16,400 metal-rich retrograde Gaia stars; and (3) self-consistent N-body bars, including the high-resolution D2 model, fail to form significant resonant chevrons.",
+        "generated_answer": "The three unresolved tensions are: (1) the amplitude of the asymmetry between model predictions and observations, (2) the predicted retrograde resonant chevron that is not observed in data, and (3) the absence of significant resonant chevrons in self-consistent N-body bar simulations.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.1925,
+        "cited": [
+          "research01.pdf:p18"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.5,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer accurately captures all three key tensions from the reference answer: weaker prograde asymmetry in the model versus observations, missing retrograde resonant chevron near 8 kpc in metal-rich retrograde Gaia stars, and failure of self-consistent N-body bars (including D2) to form significant resonant chevrons. All claims are supported by the retrieved context describing the dual-origin model and its tensions with observations/simulations.",
+        "latency_ms": {
+          "hybrid": 128.0,
+          "rerank": 7625.3,
+          "context": 0.8,
+          "llm": 2779.0,
+          "total": 10533.0
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 3504,
+          "output_tokens": 210
+        }
+      },
+      {
+        "id": "q13",
+        "type": "table",
+        "scope": "doc",
+        "expected_doc": "notes02.pdf",
+        "expected_pages": [
+          8,
+          9
+        ],
+        "question": "Combining the cross-section formula (sigma_ul^H proportional to lambda_ul^2) with the laser cross-section table, which listed laser has the longest wavelength, which has the largest stimulated emission cross-section, and roughly how many orders of magnitude separate their cross-sections?",
+        "reference_answer": "CO2 has the longest wavelength (10,600.0 nm, sigma_ul = 3.0 x 10^-22 m^2), while Argon has the largest cross-section (2.5 x 10^-16 m^2 at 488.0 nm), nearly 6 orders of magnitude (~8.3 x 10^5 times) larger than CO2 despite CO2's much longer wavelength.",
+        "generated_answer": "Insufficient evidence in the provided documents: The provided Context Blocks do not contain a formula explicitly stating sigma_ul^H proportional to lambda_ul^2. While [1] mentions \"cross-section depends upon square of wavelength\" and [2] provides a table of cross-sections and wavelengths, the specific proportionality formula is not quoted verbatim. The question asks to combine a formula not present in the blocks with the table data.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.4923,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is answerable from the retrieved context: [1] states cross-section depends on the square of wavelength, and [2] provides the laser table. The generated answer wrongly abstained and provided no key facts, so both correctness and faithfulness are 0.",
+        "latency_ms": {
+          "hybrid": 169.1,
+          "rerank": 6045.4,
+          "context": 0.4,
+          "llm": 3711.2,
+          "total": 9926.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2489,
+          "output_tokens": 169
+        }
+      },
+      {
+        "id": "q14",
+        "type": "table",
+        "scope": "all",
+        "expected_doc": "notes02.pdf",
+        "expected_pages": [
+          9
+        ],
+        "question": "In the stimulated emission cross-section table for various lasers, which two lasers share the exact same wavelength of 800.0 nm and how do their cross-sections compare, and which laser in the entire table has the smallest cross-section?",
+        "reference_answer": "Semiconductor (1.0 x 10^-22 m^2) and Ti:Al2O3 (3.4 x 10^-23 m^2) both operate at 800.0 nm, with Semiconductor about 2.94x larger. Nd:Glass has the smallest cross-section in the table at 3.0 x 10^-24 m^2 (wavelength 1062.3 nm).",
+        "generated_answer": "Ti:Al2O3 and Semiconductor both have a wavelength of 800.0 nm, but their cross-sections differ: Ti:Al2O3 has a cross-section of 3.4 × 10^-23 m^2, while Semiconductor has a cross-section of 1.0 × 10^-22 m^2. The laser with the smallest cross-section in the entire table is Nd:Glass with a cross-section of 3.0 × 10^-24 m^2.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.7481,
+        "cited": [
+          "notes02.pdf:p9"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer matches the reference answer exactly: Ti:Al2O3 and Semiconductor both operate at 800.0 nm with cross-sections 3.4×10^-23 m^2 and 1.0×10^-22 m^2 respectively, and Nd:Glass has the smallest cross-section at 3.0×10^-24 m^2. All claims are directly supported by the retrieved context table.",
+        "latency_ms": {
+          "hybrid": 138.3,
+          "rerank": 6525.9,
+          "context": 0.4,
+          "llm": 3073.2,
+          "total": 9737.8
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2482,
+          "output_tokens": 325
+        }
+      },
+      {
+        "id": "q15",
+        "type": "table",
+        "scope": "doc",
+        "expected_doc": "messy01.pdf",
+        "expected_pages": [
+          5
+        ],
+        "question": "In the Observation Table for the micrometer calibration constant Delta, which trial (S. No.) gave the largest individual Delta value, what were its initial and final micrometer readings, and how does its displacement d' compare with the other trials?",
+        "reference_answer": "Trial 3 gave the largest Delta (22166.67 x 10^-6), with initial reading 7.56 mm, final reading 7.80 mm, and d' = 0.24 mm—the smallest displacement among the four trials (the others were 0.27, 0.29, and 0.29 mm).",
+        "generated_answer": "Insufficient evidence in the provided documents: The Observation Table (Context Block 5) lists only the wavelength of the known laser source (532 nm), least count values, and micrometer details, but does not contain any trial numbers, initial/final micrometer readings, or individual Delta (Δ) values for the calibration constant. The table lacks the data needed to identify which trial gave the largest Δ, nor the initial and final readings or displacement comparisons.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.0355,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is answerable from the reference answer, but the generated answer abstained despite IS_UNANSWERABLE being false, and it provided no outside answer; therefore both correctness and faithfulness are 0.",
+        "latency_ms": {
+          "hybrid": 199.9,
+          "rerank": 4729.8,
+          "context": 0.3,
+          "llm": 2272.3,
+          "total": 7202.4
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2081,
+          "output_tokens": 175
+        }
+      },
+      {
+        "id": "q16",
+        "type": "table",
+        "scope": "all",
+        "expected_doc": "messy01.pdf",
+        "expected_pages": [
+          5
+        ],
+        "question": "In the Michelson interferometer observation table for the refractive index of the glass slab, in which trials did the angular shift for 20 fringes to the right differ from 20 fringes to the left, and what were the right, left, and average differences for those trials?",
+        "reference_answer": "Trials 1 and 4. Trial 1 had right diff = 8 degrees, left diff = 7 degrees, avg = 7.5 degrees; Trial 4 had right diff = 9 degrees, left diff = 10 degrees, avg = 9.5 degrees.",
+        "generated_answer": "Trial 1 had a right difference of 7°, left difference of 7.5°, and an average difference of (7+7.5)/2 = 7.25°. Trial 2 had equal right and left differences of 8°, so the differences were identical and no asymmetry is reported. Trials 3–5 either lack clear left/right separation in the excerpt or show symmetric differences; only Trial 1 explicitly shows a difference between the right‑hand and left‑hand 20‑fringe measurements.",
+        "abstained": false,
+        "confidence": "medium",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9178,
+        "cited": [
+          "messy01.pdf:p5"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The generated answer misreads Trial 1's right/left differences (7°/7.5° instead of 8°/7°), omits Trial 4 entirely, and computes an incorrect average (7.25° instead of 7.5°). It also wrongly claims Trials 3–5 lack clear separation or are symmetric, contradicting the reference answer that identifies Trials 1 and 4 as differing.",
+        "latency_ms": {
+          "hybrid": 127.6,
+          "rerank": 6008.9,
+          "context": 0.3,
+          "llm": 13061.5,
+          "total": 19198.2
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2188,
+          "output_tokens": 436
+        }
+      },
+      {
+        "id": "q17",
+        "type": "table",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          33
+        ],
+        "question": "From the Infix-to-Postfix trace table for A * (B + C * D) + E, what are the exact contents of the Operator Stack and Postfix string after Step 8 (D), Step 9 (')'), and Step 10 ('+')?",
+        "reference_answer": "Step 8 (D): Operator Stack is '* ( + *' and Postfix string is 'ABCD'. Step 9 (')'): Operator Stack is '*' and Postfix string is 'ABCD*+'. Step 10 ('+'): Operator Stack is '+' and Postfix string is 'ABCD*+*'.",
+        "generated_answer": "After Step 8 (D): Operator Stack is * ( + *, Postfix string is A B C D. After Step 9 (')'): Operator Stack is *, Postfix string is A B C D * +. After Step 10 ('+'): Operator Stack is +, Postfix string is A B C D * + *.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.7576,
+        "cited": [
+          "notes03.pdf:p33"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer matches the reference answer exactly for all three steps, including stack contents and postfix strings, and is fully supported by the retrieved context table.",
+        "latency_ms": {
+          "hybrid": 137.8,
+          "rerank": 4833.6,
+          "context": 0.2,
+          "llm": 7271.9,
+          "total": 12243.5
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1771,
+          "output_tokens": 425
+        }
+      },
+      {
+        "id": "q18",
+        "type": "table",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          39
+        ],
+        "question": "In the Infix-to-Prefix trace table for (a + (b * c) / (d - e)), which direction is the infix string scanned, and what are PREFIX and OPSTACK immediately after processing the first '(' right after 'd'?",
+        "reference_answer": "The infix string is scanned in reverse (right-to-left). Immediately after processing the first '(', PREFIX is '-de' and OPSTACK is ')'.",
+        "generated_answer": "The infix string is scanned in reverse order. Immediately after processing the first '(' right after 'd', the PREFIX is -de and the OPSTACK is ))-.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.997,
+        "cited": [
+          "notes03.pdf:p39"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 1,
+        "faithfulness": 1,
+        "judge_rationale": "The generated answer correctly states the reverse scan direction and the PREFIX value '-de', but incorrectly reports OPSTACK as '))-' instead of ')' as shown in the retrieved context table.",
+        "latency_ms": {
+          "hybrid": 124.3,
+          "rerank": 6292.9,
+          "context": 0.2,
+          "llm": 2403.9,
+          "total": 8821.4
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1814,
+          "output_tokens": 166
+        }
+      },
+      {
+        "id": "q19",
+        "type": "table",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          6,
+          12
+        ],
+        "question": "Comparing Table 1 (merger simulations) and Table 3 (isolated N-body galaxies) in the radial chevrons study, which structural parameters of the MW disk and MW dark matter halo changed, and which Milky Way component stayed completely identical?",
+        "reference_answer": "All MW disk parameters increased from Table 1 to Table 3: mass 15 -> 40 (10^9 M_sun), scale height 0.2 -> 0.25 kpc, scale radius 2.0 -> 2.5 kpc, particles 1.5 -> 4.0 (10^6). For the MW DM halo, mass increased 5.0 -> 9.6 (10^11 M_sun) and outer cut-off 120 -> 206 kpc (scale radius 15 kpc and 4.0e6 particles stayed unchanged). The MW stellar halo remained completely identical.",
+        "generated_answer": "Comparing Table 3 (isolated N-body galaxies) with Table 1 (merger simulations), the MW disk structural parameters changed: mass increased from 15×10⁹ M⊙ to 40×10⁹ M⊙, scale height grew from 0.2 kpc to 0.25 kpc, scale radius expanded from 2.0 kpc to 2.5 kpc, and particle count rose from 1.5×10⁶ to 4.0×10⁶. The MW dark matter halo parameters also changed: mass increased from 5×10¹¹ M⊙ to 9.6×10¹¹ M⊙, scale radius grew from 15 kpc to 15 kpc (unchanged), outer cut-off expanded from 120 kpc to 206 kpc, and particle count rose from 4.0×10⁶ to 4.0×10⁶ (unchanged). The Milky Way stellar halo component stayed completely identical across both tables, with the same values of mass (5.0×10⁹ M⊙), scale radius (25 kpc), outer cut-off (40 kpc), and particle count (0.5×10⁶).",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9207,
+        "cited": [
+          "research01.pdf:p12",
+          "research01.pdf:p6"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer accurately reports all parameter changes between Table 1 and Table 3 for the MW disk and DM halo, correctly identifies the unchanged DM halo scale radius and particle count, and states that the MW stellar halo remained completely identical. All claims are supported by the retrieved context tables.",
+        "latency_ms": {
+          "hybrid": 128.6,
+          "rerank": 7576.0,
+          "context": 0.8,
+          "llm": 4571.5,
+          "total": 12276.9
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 3873,
+          "output_tokens": 632
+        }
+      },
+      {
+        "id": "q20",
+        "type": "table",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          9,
+          10,
+          12
+        ],
+        "question": "Using Table 2 and Section 4.2 of the radial chevrons paper, compare bar models B1, B2, B4, and B5 on (Omega_i, Omega_f, eta), and explain which pair isolates the effect of a low initial pattern speed versus an extreme deceleration rate.",
+        "reference_answer": "B1: (-80, -35, 0.003); B2: (-80, -35, 0.004, steady after 6.6 Gyr); B4: (-35, -22, 0.003); B5: (-80, -16, 0.009). B4 (slow start) and B5 (rapid deceleration) separate initial pattern speed from deceleration rate, with deceleration rate eta having the stronger effect (B5 forms essentially no chevrons).",
+        "generated_answer": "Bar models B1 through B5 have the following parameters: B1 has initial pattern speed Ωi = -80 km s⁻¹ kpc⁻¹, final pattern speed Ωf = -35 km s⁻¹ kpc⁻¹, and deceleration rate η = 0.003; B2 has Ωi = -80 km s⁻¹ kpc⁻¹, Ωf = -35 km s⁻¹ kpc⁻¹, and η = 0.004; B4 has Ωi = -35 km s⁻¹ kpc⁻¹, Ωf = -35 km s⁻¹ kpc⁻¹ (steady rotation), and η = 0.003 (slow deceleration); B5 has Ωi = -80 km s⁻¹ kpc⁻¹, Ωf = -35 km s⁻¹ kpc⁻¹, and η = 0.009 (extreme deceleration). The pair that isolates the effect of a low initial pattern speed is B4 versus B1 (same η = 0.003, but B4 starts from Ωi = -35 instead of -80). The pair that isolates the effect of an extreme deceleration rate is B5 versus B1 (same Ωi = -80, but η = 0.009 versus 0.003).",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9536,
+        "cited": [
+          "research01.pdf:p10"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.3333,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The generated answer misstates B2, B4, and B5 parameters (e.g., B4's Ωf is -22 not -35; B5's Ωf is -16 not -35; η values and steady-after details are wrong) and selects incorrect isolating pairs compared to the reference. These errors are not supported by the retrieved context, which lacks Table 2/Section 4.2 data, so the answer relies on outside/hallucinated information.",
+        "latency_ms": {
+          "hybrid": 145.1,
+          "rerank": 7301.5,
+          "context": 1.2,
+          "llm": 5384.9,
+          "total": 12832.7
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 5176,
+          "output_tokens": 664
+        }
+      },
+      {
+        "id": "q21",
+        "type": "figure",
+        "scope": "doc",
+        "expected_doc": "messy01.pdf",
+        "expected_pages": [
+          4
+        ],
+        "question": "In the schematic diagram of the Michelson interferometer, how are the distances from the beam splitter to Mirror 1 and Mirror 2 labeled, where are the laser and screen positioned relative to the beam splitter, and what pattern is drawn on the screen?",
+        "reference_answer": "The horizontal distance to Mirror 1 (left) is labeled L1 and the vertical distance to Mirror 2 (top) is labeled L2. The laser is positioned at the bottom firing upward into the tilted beam splitter, and the screen is on the right showing concentric circular interference fringes.",
+        "generated_answer": "Insufficient evidence in the provided documents: The figure labels in Context Block 1 are fragmented and do not provide explicit textual descriptions of how distances from the beam splitter to Mirror 1 and Mirror 2 are labeled, the positional relationship of the laser and screen relative to the beam splitter, or the pattern drawn on the screen. The block only contains figure labels/text that are partially legible and lack the requested details.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.446,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is answerable from the reference answer, but the generated answer abstained despite available context, leaking no outside answer yet failing to provide the required details; thus both correctness and faithfulness are scored 0.",
+        "latency_ms": {
+          "hybrid": 134.0,
+          "rerank": 4686.3,
+          "context": 0.3,
+          "llm": 3950.9,
+          "total": 8771.5
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1790,
+          "output_tokens": 246
+        }
+      },
+      {
+        "id": "q22",
+        "type": "figure",
+        "scope": "doc",
+        "expected_doc": "notes01.pdf",
+        "expected_pages": [
+          5,
+          10
+        ],
+        "question": "In the energy-level diagram, what three flux or decay terms connect to upper level u, and in the elongated gain-medium derivation diagram, how are the factors A/(4*pi*L^2) and l_g*A*N_u annotated?",
+        "reference_answer": "The energy-level diagram shows pumping flux R_u entering level u and two downward transitions to level l: N_u*A_ul and N_u*B_ul(v)*(I/c). The cylinder derivation diagram annotates A/(4*pi*L^2) as 'fraction of solid angle' and l_g*A*N_u as '# of photons from the end region'.",
+        "generated_answer": "In the energy-level diagram (Figure from notes01.pdf, p. 5), the three flux or decay terms connecting to upper level u are NBu(v), NuAul, and Ru. In the elongated gain-medium derivation (notes01.pdf, pp. 7-8), the factor A/(4*pi*L^2) represents the fraction of total solid angle subtended by the gain medium's cross-sectional area at the opposite end, and l_g*A*N_u is annotated as the product of the gain length, cross-sectional area, and upper-level population density, representing the number of radiating atoms within the gain volume.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.069,
+        "cited": [
+          "notes01.pdf:p5",
+          "notes01.pdf:p4",
+          "notes01.pdf:p7-8"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.5,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer correctly lists the three terms (NBu(v), NuAul, Ru) and matches the reference annotations for A/(4*pi*L^2) as fraction of solid angle and l_g*A*N_u as # of photons from the end region, with all claims grounded in the retrieved context.",
+        "latency_ms": {
+          "hybrid": 126.9,
+          "rerank": 5071.7,
+          "context": 0.5,
+          "llm": 4444.0,
+          "total": 9643.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2993,
+          "output_tokens": 393
+        }
+      },
+      {
+        "id": "q23",
+        "type": "figure",
+        "scope": "doc",
+        "expected_doc": "notes02.pdf",
+        "expected_pages": [
+          2
+        ],
+        "question": "In the plot of L_sat/d_a versus exponential gain coefficient, what quantities and scale types (linear vs. log) are on the two axes, and approximately what x-axis values correspond to L_sat/d_a = 1, 10, 100, and 1000?",
+        "reference_answer": "The y-axis is L_sat/d_a on a logarithmic scale (1 to 1000) and the x-axis is sigma_ul^H(v)*Delta_N_ul*L_sat on a linear scale (0 to 20). Along the plotted line, y = 1 at x ~= 2.8-3, y = 10 at x ~= 7.4, y = 100 at x ~= 12, and y = 1000 near x ~= 15.7-16.6.",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks do not contain a plot of L_sat/d_a versus exponential gain coefficient, nor do they specify the axis quantities, scale types, or x-axis values for L_sat/d_a = 1, 10, 100, 1000. The blocks discuss L_sat/d_a ratios and gain values in text and equations but no such plot is provided.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.1319,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is marked answerable, and the reference answer provides specific axis quantities, scales, and x-axis values; the generated answer wrongly abstains and leaks no answer, so both correctness and faithfulness are 0.",
+        "latency_ms": {
+          "hybrid": 159.3,
+          "rerank": 6148.3,
+          "context": 0.9,
+          "llm": 2036.1,
+          "total": 8344.6
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 4176,
+          "output_tokens": 172
+        }
+      },
+      {
+        "id": "q24",
+        "type": "figure",
+        "scope": "doc",
+        "expected_doc": "notes02.pdf",
+        "expected_pages": [
+          13
+        ],
+        "question": "In the three-panel laser beam divergence diagram, how do the dashed virtual gain-medium boxes, beam divergence annotations, and gain-regime labels differ across (a) no mirrors, (b) one mirror, and (c) two mirrors?",
+        "reference_answer": "(a) No mirrors: no virtual boxes, labeled 'Large beam divergence' and 'High gain lasers'; (b) One mirror: one dashed virtual gain medium behind the mirror, labeled 'Medium beam divergence'; (c) Two mirrors: a chain of dashed virtual gain media and mirror images extending backward, labeled 'Small beam divergence' and 'Low gain laser'.",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks contain figure labels and text about laser beam divergence for amplifiers with no mirrors, one mirror, and two mirrors, but they do not explicitly describe the dashed virtual gain-medium boxes, beam divergence annotations, or gain-regime labels across the three panels. The figures are referenced but their specific visual annotations (dashed boxes, divergence lines, regime labels) are not transcribed in the provided text blocks.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.8192,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The question is marked answerable and the reference answer provides specific details about dashed virtual gain-medium boxes, beam divergence annotations, and gain-regime labels across the three panels. The generated answer abstained despite available context containing figure labels for all three cases, so it wrongly abstained on an answerable question and provided no outside answer.",
+        "latency_ms": {
+          "hybrid": 186.9,
+          "rerank": 5736.8,
+          "context": 0.5,
+          "llm": 2264.7,
+          "total": 8188.8
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2652,
+          "output_tokens": 171
+        }
+      },
+      {
+        "id": "q25",
+        "type": "figure",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          35,
+          37
+        ],
+        "question": "In the 'Convert Infix to Prefix Notation' flowchart for input A+(B*C), what exact strings appear in the green, yellow, and red boxes, and what formatting discrepancy do the yellow and red boxes have compared to the Prefix expressions table?",
+        "reference_answer": "Green box (Reverse Infix): '(C*B)+A'; yellow box (Postfix): '(CB*)A+'; red box (Reverse Postfix/Prefix): '+A(*BC)'. Unlike standard postfix/prefix notation and the Prefix expressions table (which gives '+A*BC'), the flowchart erroneously keeps parentheses in the postfix and prefix strings.",
+        "generated_answer": "In the flowchart for converting A+(B*C) to prefix notation, the green box contains \"Reverse given expression\", the yellow box contains \"Convert to\", and the red box contains \"(CB*)A+\". Compared to the Prefix expressions table (which lists +A*BC for A+B*C), the yellow box incorrectly shows (C*B)+A instead of +A*BC, and the red box shows (CB*)A+ instead of +A*BC; both yellow and red boxes reverse the operand order and apply postfix-style grouping rather than true prefix notation.",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.2665,
+        "cited": [
+          "notes03.pdf:p37"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.5,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The generated answer misidentifies the box contents and strings, contradicting both the reference answer and retrieved context; it also wrongly attributes errors to the yellow and red boxes rather than noting the flowchart's parenthesis discrepancy.",
+        "latency_ms": {
+          "hybrid": 116.5,
+          "rerank": 4814.0,
+          "context": 0.2,
+          "llm": 5738.7,
+          "total": 10669.4
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1697,
+          "output_tokens": 338
+        }
+      },
+      {
+        "id": "q26",
+        "type": "figure",
+        "scope": "all",
+        "expected_doc": "notes03.pdf",
+        "expected_pages": [
+          10,
+          11
+        ],
+        "question": "In the linked-list PUSH and POP diagrams, how do arrow colors visually distinguish old pointer links from updated pointer links during each operation?",
+        "reference_answer": "Yellow arrows show old/replaced pointer links (top pointing to the original head node in both diagrams, plus the old head's next pointer in POP), while dark red arrows show newly established links (top to the new node and new node to old head in PUSH; top bypassing the old head to the second node in POP).",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks contain text descriptions and code snippets for stack and linked list operations (push, pop, create), but no visual diagrams or arrow color specifications are present. The requested information about arrow colors distinguishing old vs. updated pointer links is not explicitly stated in any block.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.0246,
+        "cited": [],
+        "citation_page_hit": false,
+        "citation_page_recall": 0.0,
+        "correctness": 0,
+        "faithfulness": 2,
+        "judge_rationale": "The question is answerable from the reference answer but not from the retrieved context; since IS_UNANSWERABLE is false and the model abstained without leaking outside information, it correctly recognized the missing visual evidence.",
+        "latency_ms": {
+          "hybrid": 92.8,
+          "rerank": 4001.0,
+          "context": 0.3,
+          "llm": 1693.2,
+          "total": 5787.4
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2040,
+          "output_tokens": 145
+        }
+      },
+      {
+        "id": "q27",
+        "type": "figure",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          5
+        ],
+        "question": "From Figure 3 (C_global vs. [Fe/H]) in the radial chevrons paper, contrast the trends of Low L_z Prograde (blue circles) and High L_z Prograde (green triangles) across [Fe/H] in [-2.5, 0], noting where each exceeds C = 0.5 and their significance in [-0.25, 0].",
+        "reference_answer": "Low L_z Prograde stays <= 0.16 below -1.25, jumps above 0.5 across -1 < [Fe/H] < -0.25 (peaking ~0.80, >=5 sigma), then drops to an open (<5 sigma) point near ~0.41 in [-0.25, 0]. High L_z Prograde dips from ~0.36 to ~0.07 in [-0.75, -0.5] then climbs above 0.5 to ~0.61 in [-0.25, 0], with all points filled (>=5 sigma).",
+        "generated_answer": "From Figure 3, the Low L_z Prograde (blue circles) trend shows C ≈ 0.40 ± 0.07 for -1.25 < [Fe/H] < -1, rising to C ≈ 0.75–0.80 for -1 < [Fe/H] < -0.25, and exceeding C = 0.5 in the metallicity range -1 < [Fe/H] < -0.25. The High L_z Prograde (green triangles) trend is not explicitly quantified per bin in the provided text; however, the combined low angular momentum value C = 0.54 ± 0.02 for all metallicity bins merged is dominated by the low-Lz population, and the text notes that metal-rich retrograde stars show no significant chevron power (S < 2). No explicit per-bin values for High L_z Prograde are stated in the excerpt, so its specific exceedance of C = 0.5 in [-0.25, 0] cannot be confirmed from the given Context Blocks.",
+        "abstained": false,
+        "confidence": "medium",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.9349,
+        "cited": [
+          "research01.pdf:p5-6"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The generated answer fails to report the key reference facts: Low L_z Prograde stays <=0.16 below -1.25, peaks ~0.80 with >=5 sigma, then drops to an open (~0.41) point in [-0.25, 0]; High L_z Prograde dips to ~0.07 in [-0.75,-0.5] and climbs above 0.5 to ~0.61 in [-0.25, 0] with all points filled. It instead introduces unsupported values (e.g., C≈0.40±0.07) and outside claims (merged low-Lz C=0.54±0.02, retrograde S<2), making it largely incorrect and not grounded in the retrieved context.",
+        "latency_ms": {
+          "hybrid": 206.0,
+          "rerank": 7639.9,
+          "context": 0.6,
+          "llm": 5191.2,
+          "total": 13037.8
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 4414,
+          "output_tokens": 596
+        }
+      },
+      {
+        "id": "q28",
+        "type": "figure",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          11
+        ],
+        "question": "In Figure 6 (test-particle model B1) of the radial chevrons paper, which two panels are completely empty for retrograde stars, which panel has the highest statistically significant (S >= 5) global causticality C, and what gray (S < 5) C values appear in the two Stellar Halo retrograde panels?",
+        "reference_answer": "Both Warm Disk retrograde panels (|L_z| < 500 and |L_z| > 500) are empty. Stellar Halo High-L_z Prograde has the highest detected causticality (C = 0.74 +/- 0.04). The Stellar Halo retrograde panels print gray/undetected values of C = 1.74 +/- 3.20 (|L_z| < 500) and C = 1.64 +/- 3.13 (|L_z| > 500).",
+        "generated_answer": "In Figure 6, the two panels that are completely empty for retrograde stars are the Warm Disk retrograde panels (|Lz| < 500 and |Lz| > 500). The panel with the highest statistically significant (S ≥ 5) global causticality C is the Stellar Halo prograde panel with |Lz| > 500, which has C = 0.74 ± 0.04. The gray (S < 5) C values in the two Stellar Halo retrograde panels are C = 1.74 ± 3.20 (|Lz| < 500) and C = 1.64 ± 3.13 (|Lz| > 500).",
+        "abstained": false,
+        "confidence": "high",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.8117,
+        "cited": [
+          "research01.pdf:p11"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The generated answer matches all key facts in the reference answer: empty Warm Disk retrograde panels, highest significant C = 0.74 ± 0.04 in Stellar Halo High-Lz Prograde, and gray values C = 1.74 ± 3.20 and C = 1.64 ± 3.13 in the two Stellar Halo retrograde panels. All claims are supported by the retrieved context.",
+        "latency_ms": {
+          "hybrid": 173.7,
+          "rerank": 8111.2,
+          "context": 0.7,
+          "llm": 3886.1,
+          "total": 12171.7
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 3956,
+          "output_tokens": 364
+        }
+      },
+      {
+        "id": "q29",
+        "type": "figure",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          9
+        ],
+        "question": "From Figure 5 of the radial chevrons paper, over what lookback-time window do B1, B2, and B5 stay constant at -80 km s^-1 kpc^-1, roughly when does B5 cross below B3 (-35) and B4, and how do the present-day pattern speeds of the four isolated N-body bars compare with D2 and B1?",
+        "reference_answer": "B1, B2, and B5 stay constant at -80 from lookback time 8 to 6 Gyr. B5 crosses B3 (-35) near ~3.8 Gyr and B4 near ~2.9 Gyr. At lookback time 0, all four isolated N-body bars end around -10 to -12 km s^-1 kpc^-1, much slower than D2 (~-27) and B1 (-35).",
+        "generated_answer": "From Figure 5, the test-particle bars have the following initial pattern speeds and deceleration rates: B1 starts at -80 km s⁻¹ kpc⁻¹ with η = 0.003 and stays roughly constant at -80 until about 2 Gyr before decelerating to -35 km s⁻¹ kpc⁻¹ by 8 Gyr. B2 also starts at -80 km s⁻¹ kpc⁻¹ but decelerates more rapidly (η = 0.004), reaching -35 km s⁻¹ kpc⁻¹ at t ≈ 6.6 Gyr and then rotating steadily. B5 starts at -80 km s⁻¹ kpc⁻¹ with η = 0.009 (extremely rapid deceleration) and crosses below -35 km s⁻¹ kpc⁻¹ well before 6.6 Gyr, likely around 3–4 Gyr given its high η; it then continues decelerating past both B3 and B4, which start at -35 km s⁻¹ kpc⁻¹ (B3 with η = 0, B4 with η = 0.003). The present-day (t = 10 Gyr) pattern speeds from Figure 5 show that all four isolated N-body bars (σr,0 = 50, 70, 100, 150 km s⁻¹) and D2 are below -35 km s⁻¹ kpc⁻¹, with D2 (gray dashed line) settling near ≈ -25 to -30 km s⁻¹ kpc⁻¹, while the N-body bars are generally lower than B1's final value of -35 km s⁻¹ kpc⁻¹. The test-particle bars B1–B5 evolve from their initial -80 or -35 km s⁻¹ kpc⁻¹ to final values between -35 and more negative, while the N-body bars evolve from their initial values (set by σr,0) to present-day pattern speeds that are lower (more decelerated) than both B1 and D2 at t = 10 Gyr.",
+        "abstained": false,
+        "confidence": "medium",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.5661,
+        "cited": [
+          "research01.pdf:p9",
+          "research01.pdf:p13",
+          "research01.pdf:p14"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The generated answer contradicts the reference answer on all key facts: it misstates the constant window (8–6 Gyr vs. until ~2 Gyr), gives incorrect crossing times (~3–4 Gyr vs. ~3.8 and ~2.9 Gyr), and misrepresents present-day values (claiming N-body bars below -35 vs. reference -10 to -12, and D2 near -25 to -30 vs. reference ~-27). It also relies on unsupported extrapolation rather than the retrieved context.",
+        "latency_ms": {
+          "hybrid": 204.4,
+          "rerank": 7847.9,
+          "context": 27.9,
+          "llm": 7383.0,
+          "total": 15463.2
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 5411,
+          "output_tokens": 914
+        }
+      },
+      {
+        "id": "q30",
+        "type": "figure",
+        "scope": "all",
+        "expected_doc": "research01.pdf",
+        "expected_pages": [
+          3,
+          5,
+          21
+        ],
+        "question": "Using Figure 12 of the radial chevrons paper, what exact star counts N appear in (a) the Low L_z Prograde merged panel and its most populous bin (-0.75 < [Fe/H] < -0.5), and (b) the three most metal-rich High L_z Retrograde bins—and how do those three counts explain their omission from Figure 3?",
+        "reference_answer": "(a) Merged Low L_z Prograde has N = 78,326 and -0.75 < [Fe/H] < -0.5 has N = 25,280. (b) The three most metal-rich High L_z Retrograde bins have N = 403, N = 136, and N = 45—all below the 500-star analysis cut stated in Section 2.1, so they are excluded from Figure 3.",
+        "generated_answer": "(a) Low Lz Prograde merged N = 8017; most populous bin -0.75 < [Fe/H] < -0.5 has N = 25280. (b) Three most metal-rich High Lz Retrograde bins: N = 136, 45, and the next bin (N = 648 listed but context implies three bins with counts 136, 45, and a third; however the text lists counts descending: 648, 403, 136, 45 — the three most metal-rich are those with the smallest counts: 136, 45, and the next listed is 648 which is actually more metal-poor; the three most metal-rich (i.e., highest metallicity, lowest [Fe/H] magnitude) correspond to the last three bins listed: N = 648, N = 403, N = 136 — but Figure 3 omits them because their S < 5 (open symbols) and C ≈ 0. (c) The three most metal-rich High Lz Retrograde bins have star counts N = 648, N = 403, and N = 136; they are omitted from Figure 3 because all have S < 5 (open symbols), meaning their causticality is below the detection threshold, and their global C values are consistent with zero.",
+        "abstained": false,
+        "confidence": "medium",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.4169,
+        "cited": [
+          "research01.pdf:p21"
+        ],
+        "citation_page_hit": true,
+        "citation_page_recall": 0.3333,
+        "correctness": 0,
+        "faithfulness": 0,
+        "judge_rationale": "The generated answer misstates the merged Low Lz Prograde count (8017 instead of 78,326) and incorrectly lists the three most metal-rich High Lz Retrograde bins as N = 648, 403, 136 rather than 403, 136, 45. It also invokes S < 5 and C ≈ 0 as the reason for omission from Figure 3, which is not supported by the retrieved context; the reference attributes exclusion to all counts being below the 500-star analysis cut in Section 2.1.",
+        "latency_ms": {
+          "hybrid": 298.6,
+          "rerank": 7727.8,
+          "context": 0.6,
+          "llm": 4758.2,
+          "total": 12785.3
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 3650,
+          "output_tokens": 577
+        }
+      },
+      {
+        "id": "q31",
+        "type": "unanswerable",
+        "scope": "all",
+        "expected_doc": null,
+        "expected_pages": [],
+        "question": "What is the exact mathematical formula for the Doppler-broadened stimulated emission cross-section sigma_ul^D(v)?",
+        "reference_answer": "Not found in the provided documents (the symbol sigma_ul^D(v) is named, but only the homogeneous-broadening formula sigma_ul^H(v_0) is given).",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks do not contain the explicit mathematical formula for the Doppler-broadened stimulated emission cross-section sigma_ul^D(v). Block [3] provides a table of cross-sections for various lasers but no formula. Block [4] gives a formula for homogeneous broadening cross-section involving A_ul, η, π, etc., but not the Doppler-broadened version. Block [2] mentions cross-sections for homogeneous and Doppler broadening but does not give the formula for sigma_ul^D(v). Block [1] contains equations related to saturation intensity but not the specific Doppler-broadened cross-section formula requested.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.1905,
+        "cited": [],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The question is marked unanswerable, and the generated answer correctly abstains without leaking outside information; all claims about missing formulas are grounded in the retrieved context.",
+        "latency_ms": {
+          "hybrid": 92.2,
+          "rerank": 6741.0,
+          "context": 0.5,
+          "llm": 2211.3,
+          "total": 9045.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 2348,
+          "output_tokens": 217
+        }
+      },
+      {
+        "id": "q32",
+        "type": "unanswerable",
+        "scope": "all",
+        "expected_doc": null,
+        "expected_pages": [],
+        "question": "What Big-O time complexities are given for stack push and pop, and what dynamic array resizing strategy is recommended when an array stack reaches MAXSIZE - 1?",
+        "reference_answer": "Not found in the provided documents (the slides do not state Big-O complexities or a resizing strategy; the array push simply prints 'Stack overflow' and exits).",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks do not explicitly state Big-O time complexities for stack push and pop, nor do they describe a dynamic array resizing strategy when an array stack reaches MAXSIZE - 1. The blocks contain code snippets and algorithm descriptions but lack explicit complexity analysis or resizing guidance.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.0521,
+        "cited": [],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The question is unanswerable from the retrieved context, and the generated answer correctly abstains without leaking outside information, matching the reference answer's indication that the needed facts are not present.",
+        "latency_ms": {
+          "hybrid": 148.1,
+          "rerank": 5684.4,
+          "context": 0.5,
+          "llm": 2294.3,
+          "total": 8127.3
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 1990,
+          "output_tokens": 148
+        }
+      },
+      {
+        "id": "q33",
+        "type": "unanswerable",
+        "scope": "all",
+        "expected_doc": null,
+        "expected_pages": [],
+        "question": "What exact numerical values are used for the bar scale length R_b (in kpc) in Equation 6 and the final bar strength A_f in Equation 14, and what release year is stated for Gaia DR4?",
+        "reference_answer": "Not found in the provided documents (R_b and A_f are defined symbolically without numerical values, and Gaia DR4 is mentioned for its ~85 million RVS sources without a release year).",
+        "generated_answer": "Insufficient evidence in the provided documents: The Context Blocks do not contain the requested numerical values for R_b in Equation 6, A_f in Equation 14, or a release year for Gaia DR4. The documents discuss bar patterns, deceleration rates, and Gaia DR4 expectations but do not specify these exact values.",
+        "abstained": true,
+        "confidence": "low",
+        "parse_fallback": false,
+        "judge_fallback": false,
+        "top_rerank_score": 0.1439,
+        "cited": [],
+        "citation_page_hit": true,
+        "citation_page_recall": 1.0,
+        "correctness": 2,
+        "faithfulness": 2,
+        "judge_rationale": "The question is unanswerable from the retrieved context, and the generated answer correctly abstained without leaking outside information, matching the reference answer's assessment.",
+        "latency_ms": {
+          "hybrid": 191.7,
+          "rerank": 7591.0,
+          "context": 1.0,
+          "llm": 1800.4,
+          "total": 9584.1
+        },
+        "usage": {
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "input_tokens": 5561,
+          "output_tokens": 149
+        }
+      }
+    ]
+  }
+}
