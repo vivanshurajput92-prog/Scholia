@@ -56,8 +56,8 @@ def get_llm(
 ):
     """
     Cached LangChain chat model controlled by LLM_PROVIDER in .env:
-      - 'nvidia' -> ChatOpenAI pointed at https://integrate.api.nvidia.com/v1
-      - 'gemini' -> ChatGoogleGenerativeAI
+    - 'nvidia' -> ChatOpenAI pointed at https://integrate.api.nvidia.com/v1
+    - 'gemini' -> ChatGoogleGenerativeAI
     """
     if _get_env("FORCE_IPV4", "false").lower() == "true":
         _force_ipv4()
@@ -78,23 +78,31 @@ def get_llm(
                     "Add NVIDIA_API_KEY=nvapi-... to your .env file."
                 )
 
-            extra_body = (
-                None
-                if enable_thinking
-                else {"chat_template_kwargs": {"enable_thinking": False}}
+            lower_name = model_name.lower()
+            is_nemotron = "nemotron" in lower_name
+            is_kimi = "kimi" in lower_name
+            supports_thinking_toggle = any(
+                k in lower_name for k in ("nemotron", "qwen", "deepseek")
             )
 
-            _llm_cache[key] = ChatOpenAI(
-                model=model_name,
-                api_key=api_key,
-                base_url=NVIDIA_BASE_URL,
-                temperature=temperature,
-                max_tokens=max_output_tokens,
-                frequency_penalty=0.15,
-                timeout=60,
-                max_retries=3,
-                extra_body=extra_body,
-            )
+            kwargs = {
+                "model": model_name,
+                "api_key": api_key,
+                "base_url": NVIDIA_BASE_URL,
+                "max_tokens": max_output_tokens,
+                "timeout": 120,
+                "max_retries": 3,
+            }
+            if not is_kimi:
+                kwargs["temperature"] = temperature
+            if is_nemotron:
+                kwargs["frequency_penalty"] = 0.15
+            if supports_thinking_toggle and not enable_thinking:
+                kwargs["extra_body"] = {
+                    "chat_template_kwargs": {"enable_thinking": False}
+                }
+
+            _llm_cache[key] = ChatOpenAI(**kwargs)
         return _llm_cache[key]
 
     if provider == "gemini":
@@ -104,13 +112,15 @@ def get_llm(
 
             api_key = _get_env("GEMINI_API_KEY") or _get_env("GOOGLE_API_KEY")
             if not api_key:
-                raise RuntimeError("Missing GOOGLE_API_KEY or GEMINI_API_KEY in Scholia/.env.")
+                raise RuntimeError(
+                    "Missing GOOGLE_API_KEY or GEMINI_API_KEY in Scholia/.env."
+                )
             _llm_cache[key] = ChatGoogleGenerativeAI(
                 model=model_name,
                 google_api_key=api_key,
                 temperature=temperature,
                 max_output_tokens=max_output_tokens,
-                timeout=60,
+                timeout=120,
                 max_retries=3,
             )
         return _llm_cache[key]

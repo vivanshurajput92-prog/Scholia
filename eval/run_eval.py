@@ -8,24 +8,27 @@ import statistics
 import time
 from pathlib import Path
 
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from core.llm import DEFAULT_MODEL, get_llm, get_provider
+from ingest.cache import resolve
 from ingest.index import TEXT_COLLECTION, ensure_text_collection, get_client
+from ingest.visual_index import search_visual_pages
 from query.answer import answer_query
 from query.hybrid import RetrievalMode, retrieve_hybrid
+from query.multimodal import VLM_MODEL, _encode_jpeg_data_url, fuse_pages_rrf
 from query.rerank import rerank_candidates
 
 DEFAULT_JUDGE_MODEL = os.getenv(
     "JUDGE_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"
 )
 RESULTS_DIR = Path("eval/results")
-CHECKPOINT_PATH = RESULTS_DIR / "day5_e2e_checkpoint.jsonl"
 
 
 # ---------------------------------------------------------------------------
-# 1. LLM-as-a-Judge Schema & Prompt
+# 1. LLM-as-a-Judge Schema & Prompts
 # ---------------------------------------------------------------------------
 class JudgeVerdict(BaseModel):
     correctness: int = Field(
@@ -41,9 +44,9 @@ class JudgeVerdict(BaseModel):
         ge=0,
         le=2,
         description=(
-            "2 = every claim in generated_answer is strictly supported by retrieved_context; "
+            "2 = every claim in generated_answer is strictly supported by retrieved_context or attached page images; "
             "1 = minor unsupported extrapolation; "
-            "0 = relies on outside knowledge or contradicts retrieved_context."
+            "0 = relies on outside knowledge or contradicts retrieved_context/page images."
         ),
     )
     rationale: str = Field(
@@ -51,16 +54,17 @@ class JudgeVerdict(BaseModel):
     )
 
 
+JUDGE_SYSTEM = (
+    "You are a strict, impartial academic benchmark evaluator for a multimodal RAG system.\n"
+    "Return ONLY a JSON object with integer fields `correctness` (0-2), `faithfulness` (0-2), and string `rationale`.\n"
+    "Rules:\n"
+    "1. Score `correctness` against `REFERENCE ANSWER` (accept equivalent notation, minor rounding, and concise phrasing if all key facts/numbers are present).\n"
+    "2. Score `faithfulness` strictly against `RETRIEVED CONTEXT` AND any `ATTACHED PAGE IMAGES` (do NOT penalize facts clearly visible in the attached page images).\n"
+    "3. If `IS_UNANSWERABLE` is true: score correctness=2 and faithfulness=2 ONLY if `ABSTAINED` is true and no outside answer was leaked; otherwise score 0 for both."
+)
+
 JUDGE_PROMPT = ChatPromptTemplate.from_messages([
-    (
-        "system",
-        "You are a strict, impartial academic benchmark evaluator for a RAG system.\n"
-        "Return a JSON verdict with integer fields `correctness` (0-2), `faithfulness` (0-2), and string `rationale`.\n"
-        "Rules:\n"
-        "1. Score `correctness` against `REFERENCE ANSWER` (accept equivalent notation, minor rounding, and concise phrasing if all key facts/numbers are present).\n"
-        "2. Score `faithfulness` strictly against `RETRIEVED CONTEXT` (penalize any fact not grounded in the retrieved context).\n"
-        "3. If `IS_UNANSWERABLE` is true: score correctness=2 and faithfulness=2 ONLY if `ABSTAINED` is true and no outside answer was leaked; otherwise score 0 for both.",
-    ),
+    ("system", JUDGE_SYSTEM),
     (
         "human",
         "QUESTION: {question}\n"
@@ -94,6 +98,24 @@ def _get_indexed_filenames() -> set[str]:
         if offset is None:
             break
     return filenames
+
+
+def _build_page_image_map() -> dict[tuple[str, int], str]:
+    """Map (filename, page_no) -> relative image_path from cached doc.json files."""
+    mapping: dict[tuple[str, int], str] = {}
+    cache_root = Path("data/cache")
+    if not cache_root.exists():
+        return mapping
+    for doc_json in cache_root.rglob("doc.json"):
+        try:
+            data = json.loads(doc_json.read_text(encoding="utf-8"))
+            fname = data.get("filename")
+            for p in data.get("pages", []):
+                if fname and p.get("page_no") is not None and p.get("image_path"):
+                    mapping[(str(fname), int(p["page_no"]))] = p["image_path"]
+        except Exception:
+            continue
+    return mapping
 
 
 def _resolve_doc_name(doc: str | None, indexed_files: set[str]) -> str | None:
@@ -244,21 +266,24 @@ def _validate_benchmark_mapping(questions: list[dict], indexed_files: set[str]) 
 
 
 # ---------------------------------------------------------------------------
-# 3. Stage 1: Retrieval-Only Ablation (dense vs sparse vs hybrid vs rerank)
+# 3. Stage 1: Retrieval-Only Ablation (text + visual + dual-branch)
 # ---------------------------------------------------------------------------
-def run_retrieval_ablation(questions: list[dict], indexed_files: set[str]) -> dict:
+def run_retrieval_ablation(
+    questions: list[dict],
+    indexed_files: set[str],
+    include_visual: bool = True,
+) -> dict:
     answerable = [q for q in questions if q["type"] != "unanswerable"]
-    configs: list[tuple[str, RetrievalMode, bool]] = [
-        ("dense", "dense", False),
-        ("sparse", "sparse", False),
-        ("hybrid", "hybrid", False),
-        ("hybrid+rerank", "hybrid", True),
-    ]
+    modes = ["dense", "sparse", "hybrid", "hybrid+rerank"]
+    if include_visual:
+        modes += ["visual", "dual-branch"]
 
     summary: dict[str, dict] = {}
     per_question_traces: dict[str, dict] = {q["id"]: {} for q in answerable}
+    cached_reranked: dict[str, list[dict]] = {}
+    cached_visual: dict[str, list[dict]] = {}
 
-    for label, mode, use_rerank in configs:
+    for label in modes:
         rows_metrics: list[dict] = []
         for q in answerable:
             filter_doc = (
@@ -269,18 +294,33 @@ def run_retrieval_ablation(questions: list[dict], indexed_files: set[str]) -> di
             exp_doc = _infer_expected_doc(q, indexed_files)
             exp_pages = {int(p) for p in q.get("expected_pages", [])}
 
-            pool_k = 20 if use_rerank else 5
-            hits = retrieve_hybrid(
-                query=q["question"],
-                top_k=pool_k,
-                fetch_k=20,
-                mode=mode,
-                filename=filter_doc,
-            )
-            if use_rerank and hits:
-                hits = rerank_candidates(q["question"], hits, top_k=5)
-            else:
-                hits = hits[:5]
+            if label in ("dense", "sparse", "hybrid"):
+                hits = retrieve_hybrid(
+                    query=q["question"],
+                    top_k=5,
+                    fetch_k=20,
+                    mode=label,  # type: ignore[arg-type]
+                    filename=filter_doc,
+                )[:5]
+            elif label == "hybrid+rerank":
+                cands = retrieve_hybrid(
+                    query=q["question"],
+                    top_k=12,
+                    fetch_k=20,
+                    mode="hybrid",
+                    filename=filter_doc,
+                )
+                hits = rerank_candidates(q["question"], cands, top_k=5) if cands else []
+                cached_reranked[q["id"]] = hits
+            elif label == "visual":
+                hits = search_visual_pages(
+                    query=q["question"], top_k=5, filename=filter_doc
+                )
+                cached_visual[q["id"]] = hits
+            else:  # dual-branch
+                txt_hits = cached_reranked.get(q["id"], [])
+                vis_hits = cached_visual.get(q["id"], [])
+                hits = fuse_pages_rrf(txt_hits, vis_hits, max_pages=5)
 
             doc_hit = 0
             page_hits: set[int] = set()
@@ -343,7 +383,7 @@ def run_retrieval_ablation(questions: list[dict], indexed_files: set[str]) -> di
 
 
 # ---------------------------------------------------------------------------
-# 4. Stage 2: End-to-End RAG + LLM-as-a-Judge (with Retries & Checkpointing)
+# 4. Stage 2: End-to-End RAG + Multimodal LLM-as-a-Judge
 # ---------------------------------------------------------------------------
 def _call_with_retry(fn, max_attempts: int = 3, base_delay: float = 3.0):
     last_exc: Exception | None = None
@@ -372,7 +412,24 @@ def _extract_raw_text(raw_msg) -> str:
     return str(content).strip()
 
 
-def _judge_answer(judge_llm, q: dict, rag_out: dict) -> dict:
+def _parse_verdict_json(raw_text: str) -> JudgeVerdict | None:
+    cleaned = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    m = re.search(r"\{.*\}", cleaned, re.DOTALL)
+    if not m:
+        return None
+    try:
+        return JudgeVerdict(**json.loads(m.group(0)))
+    except Exception:
+        return None
+
+
+def _judge_answer(
+    judge_llm,
+    q: dict,
+    rag_out: dict,
+    page_img_map: dict[tuple[str, int], str],
+    use_multimodal_judge: bool = True,
+) -> dict:
     is_unans = q["type"] == "unanswerable"
     abstained = bool(rag_out.get("abstained", False))
 
@@ -380,9 +437,9 @@ def _judge_answer(judge_llm, q: dict, rag_out: dict) -> dict:
         corr = int(verdict.correctness)
         faith = int(verdict.faithfulness)
         if not is_unans and abstained:
-            corr = 0  # Wrong abstention on an answerable question is never correct
+            corr = 0
         if is_unans and not abstained:
-            corr = 0  # Unanswerable questions must set abstained=True
+            corr = 0
         return {
             "correctness": corr,
             "faithfulness": faith,
@@ -398,6 +455,52 @@ def _judge_answer(judge_llm, q: dict, rag_out: dict) -> dict:
         )
     ctx_preview = "\n".join(ctx_blocks) or "(No context blocks retrieved)"
 
+    attached_labels: list[str] = rag_out.get("attached_pages") or []
+    attached_imgs: list[tuple[str, Path]] = []
+    if use_multimodal_judge and attached_labels:
+        for lbl in attached_labels:
+            fname, _, pstr = lbl.rpartition(":p")
+            if fname and pstr.isdigit():
+                rel = page_img_map.get((fname, int(pstr)))
+                if rel:
+                    abs_p = resolve(rel)
+                    if abs_p.exists():
+                        attached_imgs.append((lbl, abs_p))
+
+    # Multimodal judge path (attaches the same page images the VLM saw)
+    if attached_imgs:
+        parts: list[dict] = [
+            {
+                "type": "text",
+                "text": (
+                    f"QUESTION: {q['question']}\n"
+                    f"IS_UNANSWERABLE: {is_unans}\n"
+                    f"REFERENCE ANSWER: {q['reference_answer']}\n\n"
+                    f"RETRIEVED CONTEXT:\n{ctx_preview}\n\n"
+                    f"ATTACHED PAGE IMAGES ({len(attached_imgs)}): {[x[0] for x in attached_imgs]}\n\n"
+                    f"GENERATED ANSWER (abstained={abstained}):\n{rag_out['answer']}"
+                ),
+            }
+        ]
+        for lbl, img_path in attached_imgs:
+            parts.append({"type": "text", "text": f"[Attached Page: {lbl}]"})
+            parts.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": _encode_jpeg_data_url(img_path, max_side=1024, quality=80)},
+                }
+            )
+
+        msgs = [SystemMessage(content=JUDGE_SYSTEM), HumanMessage(content=parts)]
+        try:
+            raw_msg = _call_with_retry(lambda: judge_llm.invoke(msgs), max_attempts=2, base_delay=2.0)
+            verdict = _parse_verdict_json(_extract_raw_text(raw_msg))
+            if verdict is not None:
+                return _finalize(verdict)
+        except Exception:
+            pass
+
+    # Text-only judge path / fallback
     payload = {
         "question": q["question"],
         "is_unanswerable": is_unans,
@@ -406,7 +509,6 @@ def _judge_answer(judge_llm, q: dict, rag_out: dict) -> dict:
         "abstained": abstained,
         "generated_answer": rag_out["answer"],
     }
-
     for method in ("function_calling", "json_mode"):
         try:
             chain = JUDGE_PROMPT | judge_llm.with_structured_output(
@@ -421,16 +523,12 @@ def _judge_answer(judge_llm, q: dict, rag_out: dict) -> dict:
         except Exception:
             continue
 
-    # Plain-text JSON extraction fallback before deterministic fallback
     try:
         raw_msg = _call_with_retry(
             lambda: (JUDGE_PROMPT | judge_llm).invoke(payload), max_attempts=2
         )
-        raw_text = _extract_raw_text(raw_msg)
-        m = re.search(r"\{.*\}", raw_text, re.DOTALL)
-        if m:
-            obj = json.loads(m.group(0))
-            verdict = JudgeVerdict(**obj)
+        verdict = _parse_verdict_json(_extract_raw_text(raw_msg))
+        if verdict is not None:
             return _finalize(verdict)
     except Exception:
         pass
@@ -472,20 +570,23 @@ def _load_checkpoint(path: Path) -> dict[str, dict]:
 def run_e2e_eval(
     questions: list[dict],
     indexed_files: set[str],
-    gen_model: str = DEFAULT_MODEL,
+    checkpoint_path: Path,
+    gen_model: str,
     judge_model: str = DEFAULT_JUDGE_MODEL,
+    use_multimodal: bool = True,
     sleep_sec: float = 1.5,
     fresh: bool = False,
 ) -> dict:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    if fresh and CHECKPOINT_PATH.exists():
-        CHECKPOINT_PATH.unlink()
+    if fresh and checkpoint_path.exists():
+        checkpoint_path.unlink()
 
-    cached = {} if fresh else _load_checkpoint(CHECKPOINT_PATH)
+    cached = {} if fresh else _load_checkpoint(checkpoint_path)
     if cached:
-        print(f"Resuming E2E eval: loaded {len(cached)}/{len(questions)} cached results from {CHECKPOINT_PATH}")
+        print(f"Resuming E2E eval: loaded {len(cached)}/{len(questions)} cached results from {checkpoint_path}")
 
-    judge_llm = get_llm(model=judge_model, temperature=0.0, max_output_tokens=512)
+    page_img_map = _build_page_image_map() if use_multimodal else {}
+    judge_llm = get_llm(model=judge_model, temperature=0.0, max_output_tokens=2048)
     records: list[dict] = []
 
     for idx, q in enumerate(questions, start=1):
@@ -512,10 +613,17 @@ def run_e2e_eval(
                 query=q["question"],
                 filename=filter_doc,
                 model=gen_model,
+                use_multimodal=use_multimodal,
             )
         )
         time.sleep(sleep_sec)
-        verdict = _judge_answer(judge_llm, q, rag)
+        verdict = _judge_answer(
+            judge_llm,
+            q,
+            rag,
+            page_img_map=page_img_map,
+            use_multimodal_judge=use_multimodal,
+        )
 
         cited_pairs: list[str] = []
         matched_pages: set[int] = set()
@@ -539,6 +647,7 @@ def run_e2e_eval(
             "generated_answer": rag["answer"],
             "abstained": rag["abstained"],
             "confidence": rag["confidence"],
+            "attached_pages": rag.get("attached_pages", []),
             "parse_fallback": rag["parse_fallback"],
             "judge_fallback": verdict["judge_fallback"],
             "top_rerank_score": rag["top_rerank_score"],
@@ -559,7 +668,7 @@ def run_e2e_eval(
         }
         records.append(rec)
 
-        with CHECKPOINT_PATH.open("a", encoding="utf-8") as fh:
+        with checkpoint_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
         status = (
@@ -593,10 +702,12 @@ def run_e2e_eval(
 
     lat_totals = [r["latency_ms"]["total"] for r in records]
     lat_hybrid = [r["latency_ms"]["hybrid"] for r in records]
+    lat_visual = [r["latency_ms"].get("visual", 0.0) for r in records]
     lat_rerank = [r["latency_ms"]["rerank"] for r in records]
     lat_llm = [r["latency_ms"]["llm"] for r in records]
 
     summary = {
+        "mode": "multimodal" if use_multimodal else "text_only",
         "generator_model": gen_model,
         "judge_model": judge_model,
         "answerable_overall": _slice_stats(ans_recs),
@@ -625,6 +736,7 @@ def run_e2e_eval(
         ),
         "latency_ms": {
             "hybrid_p50": _percentile(lat_hybrid, 0.50),
+            "visual_p50": _percentile(lat_visual, 0.50),
             "rerank_p50": _percentile(lat_rerank, 0.50),
             "llm_p50": _percentile(lat_llm, 0.50),
             "total_p50": _percentile(lat_totals, 0.50),
@@ -641,33 +753,35 @@ def run_e2e_eval(
 # ---------------------------------------------------------------------------
 def write_markdown_report(
     out_md: Path,
+    tag: str,
     retrieval_res: dict,
     e2e_res: dict | None,
 ) -> None:
     ret_sum = retrieval_res["summary"]
     lines = [
-        "# Scholia — Day 5 Text-Only RAG Baseline Report",
+        f"# Scholia — Benchmark Report (`{tag}`)",
         "",
         "## 1. Stage 1 — Retrieval Ablation (30 Answerable Questions)",
         "",
         "| Mode | Doc Hit@5 | Any Page Hit@5 | Page Recall@5 | MRR@5 |",
         "| :--- | :---: | :---: | :---: | :---: |",
     ]
-    for mode in ("dense", "sparse", "hybrid", "hybrid+rerank"):
-        m = ret_sum[mode]["overall"]
+    for mode, data in ret_sum.items():
+        m = data["overall"]
         lines.append(
             f"| `{mode}` | {m['doc_hit@5']:.3f} | {m['any_page_hit@5']:.3f} | {m['page_recall@5']:.3f} | {m['mrr@5']:.3f} |"
         )
 
+    best_ret = "dual-branch" if "dual-branch" in ret_sum else "hybrid+rerank"
     lines += [
         "",
-        "### Retrieval (`hybrid+rerank`) by Question Type",
+        f"### Retrieval (`{best_ret}`) by Question Type",
         "",
         "| Modality | N | Doc Hit@5 | Any Page Hit@5 | Page Recall@5 | MRR@5 |",
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
     for t in ("text", "table", "figure"):
-        m = ret_sum["hybrid+rerank"]["by_type"][t]
+        m = ret_sum[best_ret]["by_type"][t]
         lines.append(
             f"| `{t}` | {m['n']} | {m['doc_hit@5']:.3f} | {m['any_page_hit@5']:.3f} | {m['page_recall@5']:.3f} | {m['mrr@5']:.3f} |"
         )
@@ -682,7 +796,7 @@ def write_markdown_report(
             "",
             "## 2. Stage 2 — End-to-End Generation & Judge Scores",
             "",
-            f"- **Provider / Generator:** `{get_provider()}` / `{e2e_sum['generator_model']}`",
+            f"- **Mode / Provider / Generator:** `{e2e_sum['mode']}` / `{get_provider()}` / `{e2e_sum['generator_model']}`",
             f"- **Judge Model:** `{e2e_sum['judge_model']}`",
             f"- **Structured Output Clean Parse:** **{e2e_sum['structured_parse_ok_pct']}%** (Judge Clean Parse: **{e2e_sum['judge_parse_ok_pct']}%**)",
             "",
@@ -705,7 +819,7 @@ def write_markdown_report(
             "",
             "### Abstention & Latency",
             f"- **Unanswerable Recall (q31–q33):** {abs_m['true_abstentions']}/{abs_m['unanswerable_total']} (**{abs_m['abstention_recall_pct']}%**) | **Abstention Precision:** **{abs_m['abstention_precision_pct']}%**",
-            f"- **Latency (ms):** hybrid p50 = `{lat['hybrid_p50']}` | rerank p50 = `{lat['rerank_p50']}` | llm p50 = `{lat['llm_p50']}` | total p50 = `{lat['total_p50']}` | total p95 = `{lat['total_p95']}`",
+            f"- **Latency (ms):** hybrid+vis p50 = `{lat['hybrid_p50']}` | visual p50 = `{lat['visual_p50']}` | rerank p50 = `{lat['rerank_p50']}` | llm p50 = `{lat['llm_p50']}` | total p50 = `{lat['total_p50']}` | total p95 = `{lat['total_p95']}`",
             "",
             "## 3. Low-Scoring Questions (`correctness < 2` or `faithfulness < 2`)",
             "",
@@ -721,24 +835,16 @@ def write_markdown_report(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Scholia Day 5 Benchmark Runner")
-    parser.add_argument(
-        "--retrieval-only",
-        action="store_true",
-        help="Run only Stage 1 retrieval ablation (0 LLM calls).",
-    )
-    parser.add_argument(
-        "--fresh",
-        action="store_true",
-        help="Ignore any saved E2E checkpoint and run all 33 questions from scratch.",
-    )
-    parser.add_argument(
-        "--sleep",
-        type=float,
-        default=1.5,
-        help="Seconds to pause between LLM calls (default: 1.5).",
-    )
+    parser = argparse.ArgumentParser(description="Scholia Benchmark Runner")
+    parser.add_argument("--tag", type=str, default="day7_multimodal", help="Run tag for output/checkpoint files.")
+    parser.add_argument("--text-only", action="store_true", help="Disable visual branch and VLM (text-only ablation).")
+    parser.add_argument("--retrieval-only", action="store_true", help="Run only Stage 1 retrieval ablation (0 LLM calls).")
+    parser.add_argument("--fresh", action="store_true", help="Ignore saved E2E checkpoint for this tag.")
+    parser.add_argument("--sleep", type=float, default=1.5, help="Seconds to pause between LLM calls (default: 1.5).")
     args = parser.parse_args()
+
+    use_multimodal = not args.text_only
+    gen_model = VLM_MODEL if use_multimodal else DEFAULT_MODEL
 
     jsonl_files = sorted(Path("eval").glob("*.jsonl"))
     if not jsonl_files:
@@ -751,12 +857,12 @@ def main() -> None:
         if line.strip()
     ]
     indexed_files = _get_indexed_filenames()
-    print(f"Loaded {len(questions)} questions from {eval_path}")
+    print(f"Loaded {len(questions)} questions from {eval_path} | tag={args.tag} | multimodal={use_multimodal}")
     print(f"Indexed PDFs in Qdrant: {sorted(indexed_files)}")
     _validate_benchmark_mapping(questions, indexed_files)
 
-    print("\n--- Stage 1: Running Retrieval Ablation (dense / sparse / hybrid / hybrid+rerank) ---")
-    retrieval_res = run_retrieval_ablation(questions, indexed_files)
+    print("\n--- Stage 1: Running Retrieval Ablation ---")
+    retrieval_res = run_retrieval_ablation(questions, indexed_files, include_visual=use_multimodal)
     for mode, data in retrieval_res["summary"].items():
         m = data["overall"]
         print(
@@ -764,30 +870,35 @@ def main() -> None:
             f"| PageRecall@5={m['page_recall@5']:.3f} | MRR@5={m['mrr@5']:.3f}"
         )
 
+    checkpoint_path = RESULTS_DIR / f"{args.tag}_checkpoint.jsonl"
     e2e_res = None
     if not args.retrieval_only:
-        print(f"\n--- Stage 2: Running End-to-End RAG ({DEFAULT_MODEL}) + Judge ({DEFAULT_JUDGE_MODEL}) ---")
+        print(f"\n--- Stage 2: Running End-to-End RAG ({gen_model}) + Judge ({DEFAULT_JUDGE_MODEL}) ---")
         e2e_res = run_e2e_eval(
             questions,
             indexed_files,
-            gen_model=DEFAULT_MODEL,
+            checkpoint_path=checkpoint_path,
+            gen_model=gen_model,
             judge_model=DEFAULT_JUDGE_MODEL,
+            use_multimodal=use_multimodal,
             sleep_sec=args.sleep,
             fresh=args.fresh,
         )
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    out_json = RESULTS_DIR / "day5_baseline.json"
-    out_md = RESULTS_DIR / "day5_summary.md"
+    out_json = RESULTS_DIR / f"{args.tag}_results.json"
+    out_md = RESULTS_DIR / f"{args.tag}_summary.md"
 
     payload = {
+        "tag": args.tag,
+        "multimodal": use_multimodal,
         "benchmark_file": str(eval_path),
         "indexed_files": sorted(indexed_files),
         "retrieval_ablation": retrieval_res,
         "e2e_eval": e2e_res,
     }
     out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    write_markdown_report(out_md, retrieval_res, e2e_res)
+    write_markdown_report(out_md, args.tag, retrieval_res, e2e_res)
 
     print("\n" + "=" * 95)
     print(out_md.read_text(encoding="utf-8"))

@@ -1,11 +1,21 @@
 # query/answer.py
+import os
+import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.prompts import ChatPromptTemplate
 
 from core.llm import DEFAULT_MODEL, get_llm
+from ingest.visual_index import search_visual_pages
 from query.context import DEFAULT_MAX_CONTEXT_TOKENS, assemble_context
 from query.hybrid import RetrievalMode, retrieve_hybrid
+from query.multimodal import (
+    MAX_VISUAL_PAGES,
+    VLM_MODEL,
+    answer_multimodal,
+    fuse_pages_rrf,
+)
 from query.rerank import rerank_candidates
 from query.schemas import GroundedAnswer
 
@@ -55,6 +65,15 @@ def _extract_raw_text(raw_msg) -> str:
     return str(content).strip()
 
 
+def _normalize_page_label(raw_label: object) -> str:
+    """Normalize labels like 'Page 5', 'p. 5', or '5 - 6' into '5' or '5-6'."""
+    s = str(raw_label or "").strip()
+    m = re.search(r"(\d+\s*[-–]\s*\d+|\d+)", s)
+    if not m:
+        return s
+    return re.sub(r"\s*[-–]\s*", "-", m.group(1))
+
+
 def _verify_citations(parsed: GroundedAnswer, sources: list[dict]) -> list[dict]:
     """Validate LLM citations against actual retrieved sources and snap metadata to ground truth."""
     if parsed.abstained:
@@ -77,6 +96,63 @@ def _verify_citations(parsed: GroundedAnswer, sources: list[dict]) -> list[dict]
             "chunk_type": src["chunk_type"],
             "evidence_note": cit.evidence_note.strip(),
         })
+    return verified
+
+
+def _verify_multimodal_citations(
+    raw_citations: list[dict],
+    sources: list[dict],
+    selected_pages: list[dict],
+) -> list[dict]:
+    """Snap VLM citations to retrieved text sources or attached MaxSim/RRF page images."""
+    allowed: dict[tuple[str, str], dict] = {}
+    for s in sources:
+        fname = str(s["filename"]).strip()
+        plabel = _normalize_page_label(s["page_label"])
+        allowed[(fname, plabel)] = {
+            "ref_idx": s.get("ref_idx"),
+            "filename": fname,
+            "page_label": str(s["page_label"]),
+            "section_title": s.get("section_title", ""),
+            "chunk_type": s.get("chunk_type", "text"),
+            "evidence_note": "",
+        }
+    for p in selected_pages:
+        fname = str(p["filename"]).strip()
+        plabel = _normalize_page_label(p["page_no"])
+        allowed.setdefault(
+            (fname, plabel),
+            {
+                "ref_idx": None,
+                "filename": fname,
+                "page_label": str(p["page_no"]),
+                "section_title": "",
+                "chunk_type": "page_image",
+                "evidence_note": "",
+            },
+        )
+
+    verified: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for c in raw_citations or []:
+        if not isinstance(c, dict):
+            continue
+        fname = str(c.get("filename", "")).strip()
+        plabel = _normalize_page_label(c.get("page_label", ""))
+        key = (fname, plabel)
+        if key in allowed and key not in seen:
+            seen.add(key)
+            verified.append(dict(allowed[key]))
+            continue
+        # Match single page inside a multi-page text span like "5-6"
+        for (afname, aplabel), meta in allowed.items():
+            if afname == fname and "-" in aplabel:
+                lo, _, hi = aplabel.partition("-")
+                if plabel.isdigit() and lo.isdigit() and hi.isdigit():
+                    if int(lo) <= int(plabel) <= int(hi) and (afname, aplabel) not in seen:
+                        seen.add((afname, aplabel))
+                        verified.append(dict(meta))
+                        break
     return verified
 
 
@@ -175,7 +251,7 @@ def answer_query(
     query: str,
     top_k: int = 5,
     fetch_k: int = 20,
-    rerank_pool: int = 20,
+    rerank_pool: int = 12,
     mode: RetrievalMode = "hybrid",
     filename: str | None = None,
     chunk_types: list[str] | None = None,
@@ -184,29 +260,54 @@ def answer_query(
     use_parent: bool = True,
     max_context_tokens: int = DEFAULT_MAX_CONTEXT_TOKENS,
     model: str | None = None,
+    use_multimodal: bool = True,
+    visual_top_k: int = 5,
+    max_visual_pages: int = MAX_VISUAL_PAGES,
 ) -> dict:
     """
-    End-to-end RAG pipeline:
-    Hybrid RRF -> Cross-Encoder -> Parent Context -> Quote-Verified Structured Output.
+    End-to-end Scholia RAG pipeline:
+    Dual-branch (Hybrid Text RRF + ColModernVBERT Visual MaxSim)
+    -> Cross-Encoder Rerank -> RRF Page Fusion -> Grounded VLM / LLM Generation.
     """
     t_start = time.perf_counter()
-    active_model = model or DEFAULT_MODEL
+    active_model = model or (VLM_MODEL if use_multimodal else DEFAULT_MODEL)
 
-    # 1. Hybrid retrieval
+    # 1. Dual-branch retrieval (parallel on remote QDRANT_URL; sequential on local Qdrant to avoid file-lock races)
     t0 = time.perf_counter()
     pool_k = max(rerank_pool, top_k) if use_reranker else top_k
-    candidates = retrieve_hybrid(
-        query=query,
-        top_k=pool_k,
-        fetch_k=fetch_k,
-        mode=mode,
-        filename=filename,
-        chunk_types=chunk_types,
-        include_references=include_references,
-    )
+    visual_hits: list[dict] = []
+    ms_visual = 0.0
+
+    def _run_text():
+        return retrieve_hybrid(
+            query=query,
+            top_k=pool_k,
+            fetch_k=fetch_k,
+            mode=mode,
+            filename=filename,
+            chunk_types=chunk_types,
+            include_references=include_references,
+        )
+
+    def _run_visual():
+        tv = time.perf_counter()
+        hits = search_visual_pages(query=query, top_k=visual_top_k, filename=filename)
+        return hits, (time.perf_counter() - tv) * 1000
+
+    if use_multimodal and os.getenv("QDRANT_URL"):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            txt_fut = pool.submit(_run_text)
+            vis_fut = pool.submit(_run_visual)
+            candidates = txt_fut.result()
+            visual_hits, ms_visual = vis_fut.result()
+    elif use_multimodal:
+        candidates = _run_text()
+        visual_hits, ms_visual = _run_visual()
+    else:
+        candidates = _run_text()
     ms_hybrid = (time.perf_counter() - t0) * 1000
 
-    # 2. Cross-encoder reranking
+    # 2. Cross-encoder reranking on text candidates
     t1 = time.perf_counter()
     selected = (
         rerank_candidates(query, candidates, top_k=top_k)
@@ -215,12 +316,17 @@ def answer_query(
     )
     ms_rerank = (time.perf_counter() - t1) * 1000
 
-    # 3. Context assembly & parent deduplication
+    # 3. Context assembly & dual-branch page fusion
     t2 = time.perf_counter()
     context_str, sources = assemble_context(
         selected,
         max_context_tokens=max_context_tokens,
         use_parent=use_parent,
+    )
+    selected_pages = (
+        fuse_pages_rrf(selected, visual_hits, max_pages=max_visual_pages)
+        if use_multimodal
+        else []
     )
     ms_context = (time.perf_counter() - t2) * 1000
 
@@ -229,26 +335,71 @@ def answer_query(
         if (selected and use_reranker)
         else (1.0 if selected else 0.0)
     )
-    low_confidence = (not selected) or (
-        use_reranker and top_score < LOW_CONFIDENCE_THRESHOLD
+    low_confidence = (not selected and not selected_pages) or (
+        use_reranker and not selected_pages and top_score < LOW_CONFIDENCE_THRESHOLD
     )
 
-    # 4. Structured generation
+    # 4. Generation (Multimodal VLM vs. Text-only Structured LLM)
     t3 = time.perf_counter()
     parse_fallback = False
     usage = {"model": active_model, "input_tokens": None, "output_tokens": None}
+    attached_pages: list[str] = []
 
-    if not context_str:
-        parsed = GroundedAnswer(
-            evidence_quote="NONE",
-            abstained=True,
-            abstention_reason="no matching passages were retrieved.",
-            citations=[],
-            answer="Insufficient evidence in the provided documents: no matching passages were retrieved.",
-            confidence="low",
-        )
+    if not context_str and not selected_pages:
+        abstained = True
+        abstention_reason = "no matching passages or pages were retrieved."
+        confidence = "low"
         verified_citations = []
-        final_answer = _format_final_answer(parsed)
+        final_answer = f"Insufficient evidence in the provided documents: {abstention_reason}"
+    elif use_multimodal:
+        mm_res = answer_multimodal(
+            question=query,
+            text_chunks=selected,
+            selected_pages=selected_pages,
+            model=active_model,
+        )
+        attached_pages = mm_res.get("attached_pages", [])
+        raw_ans = mm_res.get("answer", "").strip()
+        abstained = bool(mm_res.get("abstained", False))
+        verified_citations = (
+            []
+            if abstained
+            else _verify_multimodal_citations(
+                mm_res.get("citations", []), sources, selected_pages
+            )
+        )
+        refusal_text = any(m in raw_ans.lower() for m in _REFUSAL_MARKERS)
+
+        # Fallback: if the VLM answered confidently from attached MaxSim/RRF pages
+        # but omitted or misformatted `citations`, attribute the top attached page
+        # instead of turning a valid answer into a false abstention.
+        if not abstained and not refusal_text and not verified_citations and selected_pages:
+            verified_citations = [
+                {
+                    "ref_idx": None,
+                    "filename": str(p["filename"]),
+                    "page_label": str(p["page_no"]),
+                    "section_title": "",
+                    "chunk_type": "page_image",
+                    "evidence_note": "auto-attributed from attached visual page",
+                }
+                for p in selected_pages[:1]
+            ]
+
+        if abstained or refusal_text or not verified_citations:
+            abstained = True
+            abstention_reason = raw_ans or "insufficient evidence in the retrieved passages and page images."
+            verified_citations = []
+            confidence = "low"
+            final_answer = (
+                abstention_reason
+                if abstention_reason.lower().startswith("insufficient evidence")
+                else f"Insufficient evidence in the provided documents: {abstention_reason}"
+            )
+        else:
+            abstention_reason = None
+            confidence = "high" if len(mm_res.get("evidence") or []) > 0 else "medium"
+            final_answer = raw_ans
     else:
         confidence_note = (
             "\nNOTE: Retrieval confidence is very low. Unless an exact verbatim quote "
@@ -268,6 +419,9 @@ def answer_query(
         parsed, verified_citations = _enforce_abstention_consistency(
             parsed, verified_citations
         )
+        abstained = parsed.abstained
+        abstention_reason = parsed.abstention_reason
+        confidence = parsed.confidence
         final_answer = _format_final_answer(parsed)
 
     ms_llm = (time.perf_counter() - t3) * 1000
@@ -298,18 +452,21 @@ def answer_query(
     return {
         "query": query,
         "answer": final_answer,
-        "abstained": parsed.abstained,
-        "abstention_reason": parsed.abstention_reason,
-        "confidence": parsed.confidence,
+        "abstained": abstained,
+        "abstention_reason": abstention_reason,
+        "confidence": confidence,
         "citations": verified_citations,
+        "attached_pages": attached_pages,
         "parse_fallback": parse_fallback,
         "low_confidence": low_confidence,
         "top_rerank_score": round(top_score, 4),
         "sources": sources,
         "retrieval_trace": trace,
+        "visual_trace": visual_hits,
         "usage": usage,
         "latency_ms": {
             "hybrid": round(ms_hybrid, 1),
+            "visual": round(ms_visual, 1),
             "rerank": round(ms_rerank, 1),
             "context": round(ms_context, 1),
             "llm": round(ms_llm, 1),
