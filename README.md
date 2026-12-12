@@ -8,7 +8,7 @@ Conventional text-only RAG pipelines lose critical evidence whenever key facts l
 
 ## Architecture
 
-![Scholia End-to-End Architecture](docs/scholia_full_architecture.png)
+![Scholia End-to-End Architecture](docs/full_pipeline.png)
 
 Scholia separates processing into two modular pipelines:
 1. **Offline Dual-Branch Ingestion (`run_ingest.py`):** Parses, renders, summarizes figures, chunks, and indexes textual and visual representations into Qdrant with byte-level deduplication.
