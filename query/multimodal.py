@@ -121,57 +121,72 @@ def fuse_pages_rrf(
     text_chunks: list[dict],
     visual_hits: list[dict],
     max_pages: int = MAX_VISUAL_PAGES,
-    rrf_k: int = 60,
+    rrf_k: int = 3,
+    w_text: float = 1.0,
+    w_visual: float = 1.8,
     guarantee_top_visual: bool = True,
 ) -> list[dict]:
     """
-    Fuse page-level ranks from `text_chunks` and ColModernVBERT `pages_visual`
-    using Reciprocal Rank Fusion, returning up to `max_pages` unique pages.
+    Weighted Reciprocal Rank Fusion over page-level ranks from `text_chunks`
+    (expanding multi-page chunks across page_no..page_end) and visual MaxSim
+    `visual_hits`, returning up to `max_pages` unique pages.
     """
     pages: dict[tuple[str, int], dict] = {}
 
-    # 1. Accumulate text-branch page ranks (best rank per unique page)
+    # 1. Text-branch page ranks (expand multi-page chunks with 1/sqrt(span) weight)
     seen_text: set[tuple[str, int]] = set()
     text_rank = 0
     for ch in text_chunks:
         pl = ch.get("payload", ch)
         fname = pl.get("filename")
-        pno = pl.get("page_no")
+        p_start = pl.get("page_no")
+        p_end = pl.get("page_end") or p_start
         doc_id = pl.get("doc_id")
-        if not fname or pno is None:
+        if not fname or p_start is None:
             continue
-        key = (str(fname), int(pno))
-        if key in seen_text:
+
+        p_start, p_end = int(p_start), int(p_end)
+        if p_end < p_start:
+            p_end = p_start
+
+        span_pages = list(range(p_start, p_end + 1))
+        unseen = [p for p in span_pages if (str(fname), p) not in seen_text]
+        if not unseen:
             continue
-        seen_text.add(key)
+
         text_rank += 1
+        span_weight = w_text / (len(span_pages) ** 0.5)
 
-        entry = pages.setdefault(
-            key,
-            {
-                "doc_id": doc_id,
-                "filename": str(fname),
-                "page_no": int(pno),
-                "image_path": _page_image_lookup(doc_id, int(pno)) if doc_id else None,
-                "rrf_score": 0.0,
-                "text_rank": None,
-                "visual_rank": None,
-                "sources": [],
-            },
-        )
-        entry["rrf_score"] += 1.0 / (rrf_k + text_rank)
-        entry["text_rank"] = text_rank
-        entry["sources"].append("text")
+        for pno in unseen:
+            key = (str(fname), pno)
+            seen_text.add(key)
+            entry = pages.setdefault(
+                key,
+                {
+                    "doc_id": doc_id,
+                    "filename": str(fname),
+                    "page_no": pno,
+                    "image_path": _page_image_lookup(doc_id, pno) if doc_id else None,
+                    "rrf_score": 0.0,
+                    "text_rank": None,
+                    "visual_rank": None,
+                    "sources": [],
+                },
+            )
+            entry["rrf_score"] += span_weight / (rrf_k + text_rank)
+            entry["text_rank"] = text_rank
+            if "text" not in entry["sources"]:
+                entry["sources"].append("text")
 
-    # 2. Accumulate visual-branch page ranks
+    # 2. Visual-branch page ranks (ColQwen2.5 / ColModernVBERT MaxSim)
     top_visual_key: tuple[str, int] | None = None
-    for vh in visual_hits:
+    for v_idx, vh in enumerate(visual_hits, start=1):
         fname = vh.get("filename")
         pno = vh.get("page_no")
         if not fname or pno is None:
             continue
         key = (str(fname), int(pno))
-        vrank = int(vh.get("visual_rank", 1))
+        vrank = int(vh.get("visual_rank") or v_idx)
         if top_visual_key is None:
             top_visual_key = key
 
@@ -190,20 +205,26 @@ def fuse_pages_rrf(
         )
         if not entry["image_path"] and vh.get("image_path"):
             entry["image_path"] = vh["image_path"]
-        entry["rrf_score"] += 1.0 / (rrf_k + vrank)
+        entry["rrf_score"] += w_visual / (rrf_k + vrank)
         entry["visual_rank"] = vrank
         if "visual" not in entry["sources"]:
             entry["sources"].append("visual")
 
-    # Keep only pages with an existing PNG on disk
+    # Keep only pages with an existing PNG on disk; tie-break in favor of visual_rank
     valid = [
         p for p in pages.values()
         if p.get("image_path") and resolve(p["image_path"]).exists()
     ]
-    valid.sort(key=lambda x: x["rrf_score"], reverse=True)
+    valid.sort(
+        key=lambda x: (
+            -x["rrf_score"],
+            x["visual_rank"] if x["visual_rank"] is not None else 9999,
+            x["text_rank"] if x["text_rank"] is not None else 9999,
+        )
+    )
     selected = valid[:max_pages]
 
-    # Ensure #1 ColModernVBERT page is always included when max_pages >= 2
+    # Ensure #1 visual page is always included when max_pages >= 2
     if (
         guarantee_top_visual
         and top_visual_key is not None
@@ -224,7 +245,7 @@ def retrieve_dual_branch(
     max_pages: int = MAX_VISUAL_PAGES,
     filename: str | None = None,
 ) -> dict:
-    """Run text hybrid retrieval and ColModernVBERT visual search in parallel."""
+    """Run text hybrid retrieval and visual page search in parallel."""
     t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=2) as pool:
         vis_fut = pool.submit(
@@ -252,11 +273,13 @@ def _format_context_blocks(text_chunks: list[dict]) -> str:
         pl = ch.get("payload", ch)
         fname = pl.get("filename", "unknown")
         pno = pl.get("page_no", "?")
+        pend = pl.get("page_end") or pno
+        page_lbl = f"{pno}" if pno == pend else f"{pno}-{pend}"
         sec = pl.get("section_title") or "General"
         ctype = pl.get("chunk_type", "text")
         body = (pl.get("parent_text") or pl.get("text") or "").strip()
         blocks.append(
-            f"[Block {i} | {fname} | Page {pno} | {ctype} | {sec}]\n{body}"
+            f"[Block {i} | {fname} | Page {page_lbl} | {ctype} | {sec}]\n{body}"
         )
     return "\n\n---\n\n".join(blocks)
 

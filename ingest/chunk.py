@@ -12,7 +12,8 @@ from ingest.vision import load_vision_json
 TARGET_CHILD_TOKENS = 320
 MAX_CHILD_TOKENS = 380
 OVERLAP_TOKENS = 50
-SLIDE_FLUSH_MIN_TOKENS = 140
+SLIDE_FLUSH_MIN_TOKENS = 20
+PORTRAIT_PAGE_FLUSH_MIN_TOKENS = 80
 MAX_PARENT_TOKENS = 950
 MIN_FIGURE_OCR_CHARS = 15
 
@@ -174,6 +175,16 @@ def _flush_text_section(
                 and toks >= SLIDE_FLUSH_MIN_TOKENS
             ):
                 flush_reason = "slide_break"
+                break
+
+            if (
+                not is_slides
+                and not is_references
+                and end > start
+                and u["page_no"] != units[end - 1]["page_no"]
+                and toks >= PORTRAIT_PAGE_FLUSH_MIN_TOKENS
+            ):
+                flush_reason = "page_break"
                 break
 
             if end > start and toks + u["tokens"] > TARGET_CHILD_TOKENS:
