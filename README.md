@@ -298,43 +298,6 @@ Replacing the 512-token CPU cross-encoder with GPU-accelerated **`Qwen/Qwen3-Rer
 
 ---
 
-### Stage 2 — End-to-End Generation Evaluation (`nemotron-3.5-super-vl-120b-a12b`)
-
-Evaluated on the curated **33-question end-to-end multimodal suite** (`eval/questions.jsonl`: 30 answerable questions across text, tables, and scientific figures + 3 unanswerable controls):
-
-| Metric | Result |
-| :--- | :---: |
-| Answer Correctness | **81.7%** |
-| Faithfulness | **90.0%** |
-| Citation Page Hit | **96.7%** |
-| Citation Page Recall | **89.4%** |
-| Structured Output Clean Parse | **100%** |
-| Unanswerable Recall (`N=3`) | **100%** |
-| Abstention Precision | **75.0%** |
-
-#### Generation Performance by Modality
-
-| Modality | Questions | Correctness | Faithfulness |
-| :--- | :---: | :---: | :---: |
-| Text | 12 | 91.7% | 100% |
-| Tables | 8 | 93.8% | 100% |
-| Figures | 10 | 60.0% | 70.0% |
-
-#### End-to-End Latency Breakdown (Default CPU Local Stack + NVIDIA NIM API)
-
-| Component | Median (p50) |
-| :--- | :---: |
-| Hybrid + Visual Retrieval (CPU) | 1.52 s |
-| Visual Retrieval (`ColModernVBERT`, CPU) | 1.35 s |
-| Cross-Encoder Reranking (`bge-reranker-base`, CPU) | 4.63 s |
-| VLM Generation (NVIDIA NIM API) | 8.42 s |
-| **Total Pipeline (CPU)** | **15.05 s** |
-
-### Evaluation Caveats
-* **Visual Retrieval > Visual Reasoning:** Even when visual MaxSim lands the exact target page in Top-3 (`100%` Figure Page Hit@5), the VLM can still misread dense multi-panel plots, open vs. filled markers, histogram bin counts, or tight curve intersections.
-* **Judge & Sample-Size Bias (Stage 2):** The same Nemotron 120B-VL model was used for both generation and automated judging on the 33-question Stage 2 suite, which can introduce correlated grading bias; running Stage 2 across the full 120-question suite (16 unanswerable controls) with an independent judge model is planned next.
-
----
 
 ## Known Failure Points & Engineering Trade-offs
 
