@@ -213,7 +213,7 @@ def retrieve_and_rerank(
     query: str,
     top_k: int = 5,
     fetch_k: int = 20,
-    rerank_pool: int = 20,
+    rerank_pool: int = 12,
     mode: RetrievalMode = "hybrid",
     filename: str | None = None,
     chunk_types: list[str] | None = None,
